@@ -1,307 +1,214 @@
-/* seifshams.com — portfolio */
+// Seif Shams — The Garage. An isometric 3D room: Shams fixes the E92, round pins open Instagram, YouTube, TikTok, Facebook and Contact.
+import * as THREE from './lib/three/build/three.module.js';
+import {GLTFLoader} from './lib/three/examples/jsm/loaders/GLTFLoader.js';
+import {DRACOLoader} from './lib/three/examples/jsm/loaders/DRACOLoader.js';
+import {OrbitControls} from './lib/three/examples/jsm/controls/OrbitControls.js';
+import {RoomEnvironment} from './lib/three/examples/jsm/environments/RoomEnvironment.js';
+import {buildRoom, RX, RZ} from './room.js';
+import {LINKS, ICONS, PINS, TEXT, HANDLES, CHIPS, CHIP_ICONS} from './content.js';
+import {makeShams} from './shams.js';
+import {makeJobs} from './jobs.js';
 
-// ── edit here ──────────────────────────────
-const IG = 'https://www.instagram.com/seif.shamss/';
-const SERIES = [
-  { ar: 'ما ورا فيزيا', reel: 'turbo',
-    line: { ar: 'الفيزيا اللي ورا العربية: ليه التيربو بيصدّي، وليه الصوت بيتغير.', en: 'The physics behind cars: why a turbo rusts, why the sound changes.' },
-    tags: { ar: ['تيربو', 'صوت العادم', 'تيوننج'], en: ['Turbo', 'Exhaust sound', 'Tuning'] },
-    say: { ar: 'دي الفيزيا اللي ورا كل حاجة!', en: 'The physics behind it all!' } },
-  { ar: 'حكاوي عربيات', reel: 'bmw',
-    line: { ar: 'حكايات العربيات والبراندات: BMW، بورشه، وأساطير الشارع.', en: 'Stories of cars and brands: BMW, Porsche, street legends.' },
-    tags: { ar: ['تاريخ', 'براندات', 'أساطير'], en: ['History', 'Brands', 'Legends'] },
-    say: { ar: 'كل عربية وراها حكاية', en: 'Every car has a story' } },
-  { ar: 'خلي بالك', reel: 'temp',
-    line: { ar: 'غلطات بنعملها في عربياتنا وبتكلفنا فلوس.', en: 'Mistakes drivers make that cost them money.' },
-    tags: { ar: ['صيانة', 'أمان', 'توفير'], en: ['Maintenance', 'Safety', 'Saving money'] },
-    say: { ar: 'خلي بالك من دي!', en: 'Watch out for this one!' } },
-];
-const STEP_SAY = { ar: ['ابعتلي فكرتك', 'هكتبها بأسلوبي', 'مستني موافقتك', 'ونزلت!'], en: ['Send me your idea', 'I’ll write it my way', 'Waiting for your OK', 'And it’s live!'] };
-const REELS = [
-  // url: paste the reel link (instagram.com/reel/...) — empty = opens the profile
-  { id: 'turbo',   series: 0, url: '', ar: 'ليه التيربو نصه مصدي… ونصه بيلمع؟', en: 'Why is the turbo half rusty, half shiny?' },
-  { id: 'bmw',     series: 1, url: '', ar: 'مين قالك إن أقوى BMW هي الـM؟',     en: 'Who said the M is the strongest BMW?' },
-  { id: 'yhx',     series: 0, url: '', ar: 'نفس الموتور… وأربع أصوات',           en: 'Same engine, four sounds' },
-  { id: 'temp',    series: 2, url: '', ar: 'عداد الحرارة بيكدب عليك',            en: 'Your temperature gauge is lying' },
-  { id: 'porsche', series: 1, url: '', ar: 'قبل تسلا… بورشه وريتنا عربية بتطير', en: 'Before Tesla, Porsche showed a flying car' },
-];
-// ───────────────────────────────────────────
+const $ = (s) => document.querySelector(s);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const EN = {
-  nav_series: 'Series', nav_work: 'Work', nav_partner: 'Work with me',
-  bubble_hi: 'Hey!',
-  cover_line: 'Car content in Egyptian Arabic that people watch to the end.',
-  cover_sub: 'Reels, YouTube episodes and brand partnerships. Got a car or a product? Let me tell its story.',
-  cta_work: 'Work with me', cta_see: 'See the work',
-  hello_hi: 'Hi, I’m Seif',
-  hello_p: 'A robotics engineer by trade who has loved cars since I was a kid. I write every video myself, check every fact, and tell it like I’m talking to a friend. And Shams, the robot next to me, lives the story with me.',
-  xp_1: 'Car content creator · 3 reel series',
-  xp_2: 'YouTube «Al-Donya Men Gher» · weekly episode',
-  xp_3: 'Software, robotics & AI engineer',
-  where_h: 'Where I publish',
-  series_sub: '3 series, each with its own audience. Your brand can join any of them.',
-  reels_sub: 'Some of the work. Tap any one to open it on Instagram.',
-  yt_p: '8 to 12 minute episodes about one car: how it was made, who is behind the name, and why people still love it. A relaxed space for a sponsor, said in my voice.',
-  yt_cta: 'Watch the episodes',
-  partner_sub: 'Your product inside the story, not an ad at the end.',
-  o1_h: 'A reel in a series', o1_p: 'A full reel in «Ma Wara Fizya», «Hakawi Arabiyat» or «Khally Balak», with your product as part of the explanation.',
-  o2_h: 'YouTube sponsor', o2_p: 'A segment inside an «Al-Donya Men Gher» episode, written and voiced by me.',
-  o3_h: 'Car or product launch', o3_p: 'What’s new, how it works, why it matters. In Arabic, in a way people get.',
-  steps_h: 'How we work',
-  st_1: 'Send me the brief', st_2: 'I write it in my style', st_3: 'You approve it', st_4: 'It goes live on 4 platforms',
-  f_name: 'Your name', f_brand: 'Brand / company', f_email: 'Email', f_msg: 'What should we make together?', f_send: 'Send',
-  direct_h: 'Or reach me directly', wa: 'WhatsApp', dm: 'DM on Instagram', cv: 'Engineering CV',
-  watch: 'Watch on Instagram',
-};
-const AR_WATCH = 'شوفه على إنستجرام';
-
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const store = {
-  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
-};
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let lang = 'ar';
-
-// Shams flipbook: each pose is one image (5x5 frames). Images always show, even where
-// phones block video (Low Power Mode, in-app browsers). Until a pose has loaded he stands.
-const FRAMES = 25, FPS = 12.5;
-const sheets = {};
-const sheet = name => sheets[name] || (sheets[name] = new Promise(res => {
-  const img = new Image();
-  img.onload = () => res(true);
-  img.onerror = () => res(false);
-  img.src = `assets/sp_${name}.webp`;
-}));
-
-class Sprite {
-  constructor(el) { this.el = el; this.want = 'stand'; this.raf = 0; }
-  stand() {
-    cancelAnimationFrame(this.raf); this.want = 'stand';
-    Object.assign(this.el.style, { backgroundImage: 'url("assets/k_stand.webp")', backgroundSize: '100% 100%', backgroundPosition: '0 0' });
-  }
-  play(name, { loop = true, onend } = {}) {
-    if (reduced) { this.stand(); onend && setTimeout(onend, 1200); return; }
-    this.want = name;
-    sheet(name).then(ok => {
-      if (this.want !== name) return;
-      if (!ok) { this.stand(); onend && onend(); return; }
-      cancelAnimationFrame(this.raf);
-      Object.assign(this.el.style, { backgroundImage: `url("assets/sp_${name}.webp")`, backgroundSize: '500% 500%' });
-      const t0 = performance.now();
-      const tick = now => {
-        const f = Math.floor((now - t0) / (1000 / FPS));
-        if (!loop && f >= FRAMES) { this.stand(); onend && onend(); return; }
-        const i = f % FRAMES;
-        this.el.style.backgroundPosition = `${(i % 5) * 25}% ${Math.floor(i / 5) * 25}%`;
-        this.raf = requestAnimationFrame(tick);
-      };
-      this.raf = requestAnimationFrame(tick);
-    });
-  }
+// ============================================================ language
+let LANG = 'ar';   // always opens in Arabic; the EN button switches for this visit only
+const t = (k) => TEXT[LANG][k] ?? TEXT.ar[k] ?? k;
+function applyLang() {
+	document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+	$('#lang').textContent = LANG === 'ar' ? 'EN' : 'عربي';
+	document.querySelectorAll('[data-i18n]').forEach((e) => { e.textContent = t(e.dataset.i18n); });
+	document.querySelectorAll('.pin').forEach((p) => { p.querySelector('.pin__label').textContent = t(p.dataset.id + '_l'); p.setAttribute('aria-label', t(p.dataset.id + '_l')); });
+	buildDock(); if (OPEN) openCard(OPEN, true);
 }
-const REACTS = ['wave', 'shocked', 'proud', 'explain', 'thumbs', 'talk'];
-const preloadReacts = () => REACTS.reduce((p, r) => p.then(() => sheet(r)), sheet('walk'));
+$('#lang').addEventListener('click', () => { LANG = LANG === 'ar' ? 'en' : 'ar'; applyLang(); buildWho(); });
 
+// ============================================================ renderer, scene, camera
+const canvas = $('#gl');
+const HAS_GL = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })();
+if (!HAS_GL) { window.showFallback && window.showFallback(); throw new Error('WebGL2 is not available'); }
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .45;
 
-const lazyVideo = id => `
-  <video data-lazy muted loop playsinline preload="none" poster="assets/r_${id}.webp">
-    <source data-src="assets/r_${id}.mp4" type="video/mp4">
-  </video>`;
-const reelUrl = id => (REELS.find(r => r.id === id) || {}).url || IG;
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 200);
+const FRUST = {hw: 1, shift: 0};   // the room slides aside while the profile card is open on a wide screen
+const TARGET = new THREE.Vector3(0, 1.0, 0), VIEW_DIR = new THREE.Vector3(1, .82, 1).normalize();
+cam.position.copy(TARGET).addScaledVector(VIEW_DIR, 40); cam.lookAt(TARGET);
+const controls = new OrbitControls(cam, canvas);
+controls.target.copy(TARGET); controls.enableDamping = true; controls.dampingFactor = .07; controls.enablePan = false;
+controls.rotateSpeed = .55; controls.zoomSpeed = .8; controls.minZoom = .8; controls.maxZoom = 2.6;
+controls.enableZoom = false;   // the mouse wheel scrolls down to the landing
+const AZ0 = Math.atan2(VIEW_DIR.x, VIEW_DIR.z);
+controls.minAzimuthAngle = AZ0 - .62; controls.maxAzimuthAngle = AZ0 + .62;
+controls.minPolarAngle = .62; controls.maxPolarAngle = 1.2;
 
-function build() {
-  $('#seriesTrack').innerHTML = SERIES.map((s, i) => `
-    <div class="stop"><div class="board">
-      <div class="board__reel">${lazyVideo(s.reel)}</div>
-      <div class="board__body">
-        <div class="board__head"><img src="assets/emblem.webp" alt=""><span class="board__n">SERIES 0${i + 1}</span></div>
-        <h3>${s.ar}</h3>
-        <p data-k="line"></p>
-        <div class="board__tags" data-k="tags"></div>
-        <a class="board__go" href="${reelUrl(s.reel)}" target="_blank" rel="noopener" data-k="watch"></a>
-      </div>
-    </div></div>`).join('');
-  $$('#stepsTrack .sign').forEach(sign => { const stop = document.createElement('div'); stop.className = 'stop'; sign.replaceWith(stop); stop.append(sign); });
+function fit() {
+	const w = innerWidth, h = innerHeight, a = w / h;
+	const need = a < .8 ? 7.0 : 4.95;                  // half-height in metres that keeps the whole room in view (phones need more)
+	const hh = Math.max(need, (a < .8 ? 5.7 : 7.9) / a);
+	cam.left = -hh * a - FRUST.shift; cam.right = hh * a - FRUST.shift; cam.top = hh; cam.bottom = -hh; cam.updateProjectionMatrix(); FRUST.hw = hh * a;
+	renderer.setSize(w, h, false);
+}
+addEventListener('resize', fit); fit();
 
-  $('#phones').innerHTML = REELS.map(r => `
-    <a class="phone" href="${r.url || IG}" target="_blank" rel="noopener" data-reel="${r.id}">
-      <div class="phone__body"><div class="phone__screen">${lazyVideo(r.id)}</div></div>
-      <div class="phone__cap"><b></b><span class="series"></span></div>
-    </a>`).join('');
+// ============================================================ light: warm sun through the window, soft sky fill, a lamp over the car
+const hemi = new THREE.HemisphereLight('#fff4e4', '#8a7a68', 1.15); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffd9a8', 3.6); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+Object.assign(sun.shadow.camera, {left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40});
+await Promise.race([Promise.all([document.fonts.load('400 100px Anton'), document.fonts.load('700 30px Cairo')]), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});   // the neon + TV text use the web fonts
+const ROOM = buildRoom(scene);
+sun.position.set(-RX - 9, 7.5, ROOM.windowLight.z + 2.5); sun.target.position.set(0.5, 0, ROOM.windowLight.z + .5); scene.add(sun, sun.target);
+const key = new THREE.DirectionalLight('#ffffff', 1.1); key.position.set(6, 9, 7); scene.add(key);          // from the viewer side, no shadow: keeps faces readable
+const lamp = new THREE.PointLight('#ffe2b8', 14, 9, 1.6); lamp.position.set(0.6, 3.2, 0.4); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.002; scene.add(lamp);
+
+// ============================================================ load the E92 and Shams
+const manager = new THREE.LoadingManager();
+manager.onProgress = (_, a, b) => { $('#loadBar').style.width = Math.round(a / b * 100) + '%'; };
+const draco = new DRACOLoader(manager).setDecoderPath('lib/three/examples/jsm/libs/draco/gltf/');
+const gltf = new GLTFLoader(manager).setDRACOLoader(draco);
+const load = (u) => new Promise((ok, no) => gltf.load(u, ok, (e) => { if (e.total) $('#loadBar').style.width = Math.round(e.loaded / e.total * 100) + '%'; }, no));
+
+const CAR_AT = new THREE.Vector3(0.15, 0, -0.5), CAR_YAW = -0.42;
+let shams = null;
+const [carG, shG, shJ] = await Promise.all([load('assets/e92.glb'), load('assets/shams.glb'), fetch('assets/shams.json').then((r) => r.json())]);
+
+const CAR = carG.scene; CAR.position.copy(CAR_AT); CAR.rotation.y = CAR_YAW; scene.add(CAR);
+CAR.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) if (m.envMapIntensity !== undefined) m.envMapIntensity = 1.2; } });
+CAR.updateMatrixWorld(true);
+const carLocal = (x, y, z) => CAR.localToWorld(new THREE.Vector3(x, y, z));     // car space: +x = front, +z = the car's right side (camera side)
+
+shams = makeShams(shG.scene, shJ, {scale: 1.85});
+scene.add(shams.root);
+// the garage day: lift, wheel, oil, and Shams walking between the jobs (jobs.js)
+const CAM_PT = TARGET.clone().addScaledVector(VIEW_DIR, 40); shams.setCamera(CAM_PT);
+const jobs = makeJobs({scene, shams, CAR, CAR_AT, CAR_YAW, carLocal, ROOM, RX, RZ, camPt: CAM_PT, startAt: new URLSearchParams(location.search).get('job')});   // ?job=tyre / ?job=oil: testing only
+
+ROOM.shams = new THREE.Vector3(); const shamsPin = () => shams.headWorld(ROOM.shams).add(new THREE.Vector3(0, .42, 0));
+
+// ============================================================ pins (HTML circles that follow 3D points) + dock + card
+const pinsEl = $('#pins'), PIN_EL = {};
+PINS.forEach((p, i) => {
+	const b = document.createElement('button'); b.type = 'button'; b.className = 'pin' + (p.id === 'shams' ? ' pin--shams' : ''); b.dataset.id = p.id;
+	b.style.setProperty('--c', p.color); b.style.setProperty('--d', (i * .35) + 's');
+	b.innerHTML = ICONS[p.id] + '<span class="pin__label"></span>';
+	b.addEventListener('click', () => openCard(p.id)); pinsEl.appendChild(b); PIN_EL[p.id] = b;
+});
+function buildDock() {
+	const d = $('#dock'); d.innerHTML = '';
+	for (const id of ['instagram', 'youtube', 'tiktok', 'facebook', 'linkedin', 'whatsapp', 'email']) {
+		const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', PINS.find((p) => p.id === id).color);
+		b.innerHTML = ICONS[id]; b.setAttribute('aria-label', t(id + '_l')); b.title = t(id + '_l'); b.addEventListener('click', () => openCard(id)); d.appendChild(b);
+	}
 }
 
-function fillText() {
-  $$('#seriesTrack .board').forEach((b, i) => {
-    const s = SERIES[i];
-    $('[data-k="line"]', b).textContent = s.line[lang];
-    $('[data-k="tags"]', b).innerHTML = s.tags[lang].map(t => `<span>${t}</span>`).join('');
-    $('[data-k="watch"]', b).textContent = lang === 'ar' ? AR_WATCH : EN.watch;
-    b.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  });
-  $$('#stepsTrack .sign').forEach(s => s.dir = lang === 'ar' ? 'rtl' : 'ltr');
-  $$('.phone').forEach(el => {
-    const r = REELS.find(x => x.id === el.dataset.reel);
-    $('b', el).textContent = r[lang];
-    $('.series', el).textContent = SERIES[r.series].ar;
-    el.setAttribute('aria-label', r[lang]);
-  });
+let OPEN = null;
+const linkBtn = (href, label, icon, color, light) => `<a class="btn${light ? ' btn--light' : ''}" href="${href}" target="_blank" rel="noopener" style="--c:${color}">${ICONS[icon] || ''}<span>${label}</span></a>`;
+function openCard(id, silent) {
+	OPEN = id; const card = $('#card'), p = PINS.find((x) => x.id === id);
+	$('#cardBadge').style.setProperty('--c', p.color); $('#cardBadge').innerHTML = ICONS[id];
+	$('#cardBadge').style.color = id === 'shams' ? 'var(--ink)' : '#fff';
+	$('#cardH').textContent = t(id + '_h'); $('#cardP').textContent = t(id + '_p');
+	let body = '';
+	if (HANDLES[id]) body += `<span class="card__handle">${HANDLES[id]}</span>`;
+	if (['instagram', 'youtube', 'tiktok', 'facebook', 'linkedin'].includes(id)) body += linkBtn(LINKS[id], t(id + '_b'), 'out', p.color);
+	if (id === 'whatsapp' || id === 'email') body += linkBtn(LINKS[id], t(id + '_b'), id, p.color);
+	$('#cardBody').innerHTML = body;
+	card.classList.add('open'); card.setAttribute('aria-hidden', 'false');
+	Object.values(PIN_EL).forEach((e) => e.classList.toggle('on', e.dataset.id === id));
+	if (!silent) { focusOn(id === 'shams' ? shamsPin() : ROOM[id]); shams.lookAt(id === 'shams' ? null : ROOM[id]); if (id === 'shams' || id === 'whatsapp' || id === 'email') shams.wave(); hideHint(); }
 }
-
-const AR = {};
-function setLang(l) {
-  lang = l;
-  document.documentElement.lang = l;
-  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
-  $('#lang').textContent = l === 'ar' ? 'EN' : 'عربي';
-  $$('[data-i18n]').forEach(el => {
-    const k = el.dataset.i18n;
-    if (!(k in AR)) AR[k] = el.innerHTML;
-    el.innerHTML = l === 'ar' ? AR[k] : (EN[k] ?? AR[k]);
-  });
-  fillText();
-  store.set('lang', l);
+function closeCard() {
+	OPEN = null; $('#card').classList.remove('open'); $('#card').setAttribute('aria-hidden', 'true');
+	Object.values(PIN_EL).forEach((e) => e.classList.remove('on')); focusOn(null); shams.lookAt(null);
 }
+$('#cardX').addEventListener('click', closeCard);
 
-// cover: Shams walks in from the side, stops next to the photo and waves
-function coverShams() {
-  const box = $('#shams'), sp = new Sprite($('#coverSprite'));
-  let done = false;
-  const toWave = () => { if (done) return; done = true; box.classList.add('waving'); sp.play('wave'); };
-  if (reduced) { box.classList.add('in'); return toWave(); }
-  sp.play('walk');
-  // start walking once his walk frames are in (or after 1.5 s at the latest)
-  Promise.race([sheet('walk'), new Promise(r => setTimeout(r, 1500))]).then(() => {
-    requestAnimationFrame(() => box.classList.add('in'));
-    box.addEventListener('transitionend', toWave, { once: true });
-    setTimeout(toWave, 2400);
-  });
+const MOBILE = matchMedia('(max-width: 700px)');
+$('.brand').addEventListener('click', (e) => e.preventDefault());
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
+
+// camera: ease the target toward what was opened, and a little zoom in
+let FOCUS = null;
+function focusOn(p) { FOCUS = p ? {target: TARGET.clone().lerp(p, .45), zoom: Math.min(controls.maxZoom, 1.35)} : {target: TARGET.clone(), zoom: 1}; }
+function hideHint() { $('#hint').classList.add('off'); }
+controls.addEventListener('start', () => { FOCUS = null; hideHint(); });
+setTimeout(hideHint, 9000);
+
+// ============================================================ the screens: the TV plays the episodes, the tall screen plays the reels
+// (short muted web clips in assets/tv; each screen runs its own playlist and starts the next clip when one ends)
+const EPISODES = ['ep3', 'ep2'];
+const REEL_LIST = ['r44', 'r43', 'r42', 'r41', 'r39', 'r38', 'r37', 'r35'];   // the 3D reels, newest first (R44 = Verna vs M3, Stage 3)
+function screenPlayer(mesh, files) {
+	const v = Object.assign(document.createElement('video'), {muted: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous'});
+	v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+	let i = 0; const next = () => { v.src = files[i]; i = (i + 1) % files.length; v.play().catch(() => {}); };
+	v.addEventListener('ended', next); v.addEventListener('error', () => setTimeout(next, 500));
+	const tex = new THREE.VideoTexture(v); tex.colorSpace = THREE.SRGBColorSpace;
+	v.addEventListener('playing', () => { if (mesh.material.map !== tex) { mesh.material.map = tex; mesh.material.needsUpdate = true; } }, {once: true});
+	next();
+	addEventListener('pointerdown', () => { if (v.paused) v.play().catch(() => {}); }, {once: true});   // some phones wait for a first touch
+	return v;
 }
+screenPlayer(ROOM.tvScreen, EPISODES.map((x) => `assets/tv/${x}.mp4`));
+screenPlayer(ROOM.reelScreen, REEL_LIST.map((x) => `assets/tv/reel_${x}.mp4`));
 
-// Shams in a scene: walks while the page moves, stops and reacts when you stop
-class Actor {
-  constructor(el, say) {
-    this.el = el; this.say = say;
-    this.sp = new Sprite($('.sprite', el));
-    this.bubble = $('.actor__bubble', el);
-    this.state = 'stand'; this.turn = 0;
-    el.dataset.s = 'stand';
-  }
-  load() { preloadReacts(); }
-  set(s) { this.state = s; this.el.dataset.s = s; }
-  moved(dir, stop) {
-    this.stop = stop;
-    clearTimeout(this.idle); clearTimeout(this.react);
-    this.bubble.classList.remove('show');
-    this.el.classList.toggle('back', dir < 0);
-    if (reduced) return;
-    if (this.state !== 'walk') { this.set('walk'); this.sp.play('walk'); }
-    this.idle = setTimeout(() => this.rest(), 260);
-  }
-  rest() {
-    this.set('stand'); this.sp.stand();
-    this.el.classList.remove('back');
-    this.react = setTimeout(() => {
-      const r = REACTS[this.turn++ % REACTS.length];
-      this.set('react');
-      this.sp.play(r, { loop: false, onend: () => { if (this.state === 'react') this.set('stand'); } });
-      this.bubble.textContent = this.say(this.stop);
-      this.bubble.classList.add('show');
-      clearTimeout(this.hide); this.hide = setTimeout(() => this.bubble.classList.remove('show'), 2600);
-    }, 200);
-  }
+// tap a screen: the TV opens the YouTube card, the reels screen opens the Instagram card
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let downAt = null;
+canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', (e) => {
+	if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+	ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam);
+	const hit = ray.intersectObjects([ROOM.tvScreen, ROOM.reelScreen])[0];
+	if (hit) openCard(hit.object === ROOM.tvScreen ? 'youtube' : 'instagram');
+});
+
+// ============================================================ below the garage: fade to black + who am I
+function buildWho() {
+	$('#whoChips').innerHTML = CHIPS[LANG].map((c) => `<li>${CHIP_ICONS[c.i]}<span>${c.t}</span></li>`).join('');
 }
-
-class Scene {
-  constructor(el, say) {
-    this.el = el; this.pin = $('.scene__pin', el); this.track = $('.scene__track', el);
-    this.stops = $$('.stop', el); this.bgs = $$('.scene__bg', el); this.dots = $$('.scene__dots i', el);
-    this.pan = $('.scene__bg--pan', el);
-    this.actor = new Actor($('[data-actor]', el), say);
-    this.p = -1;
-    new IntersectionObserver(es => { if (es[0].isIntersecting) this.actor.load(); }, { rootMargin: '60% 0px' }).observe(el);
-  }
-  update() {
-    const r = this.el.getBoundingClientRect(), vh = innerHeight;
-    if (r.bottom < 0 || r.top > vh) return;
-    const p = Math.min(1, Math.max(0, -r.top / (r.height - vh)));
-    const n = this.stops.length, stopW = this.stops[0].offsetWidth;
-    this.track.style.transform = `translate3d(${-p * Math.max(0, (n - 1) * stopW)}px, 0, 0)`;
-    const i = Math.round(p * (n - 1));
-    this.bgs.forEach((b, k) => b.classList.toggle('on', this.bgs.length === 1 || k === i));
-    this.dots.forEach((d, k) => d.classList.toggle('on', k === i));
-    if (this.pan) this.pan.style.transform = `translate3d(${-p * 12}%, 0, 0)`;
-    if (this.p >= 0 && Math.abs(p - this.p) > .0004) this.actor.moved(Math.sign(p - this.p), i);
-    this.p = p;
-  }
+const PHONE = matchMedia('(max-width: 700px)');
+if (PHONE.matches) { controls.enabled = false; canvas.style.touchAction = 'pan-y'; }   // on phones a swipe scrolls the page
+let FADE = 0;
+function onScroll() {
+	FADE = Math.min(1, Math.max(0, scrollY / (innerHeight * .75)));
+	$('#fade').style.opacity = FADE; $('#pins').style.opacity = 1 - FADE; $('#pins').style.pointerEvents = FADE > .4 ? 'none' : '';
+	document.body.classList.toggle('dark', FADE > .5); $('.cue').style.opacity = Math.max(0, 1 - FADE * 3);
+	if (FADE > .3) { hideHint(); if (OPEN) closeCard(); }
+	if (!PHONE.matches) controls.enabled = FADE < .05;
 }
+addEventListener('scroll', onScroll, {passive: true});
 
-function observe() {
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('is-in');
-    io.unobserve(e.target);
-  }), { threshold: .15, rootMargin: '0px 0px -6% 0px' });
-  $$('.reveal, .phone').forEach(el => io.observe(el));
-
-  const vio = new IntersectionObserver(es => es.forEach(e => {
-    const v = e.target;
-    if (e.isIntersecting) {
-      const srcs = $$('source[data-src]', v);
-      if (srcs.length) { srcs.forEach(s => { s.src = s.dataset.src; s.removeAttribute('data-src'); }); v.load(); }
-      v.play().catch(() => {});
-    } else v.pause();
-  }), { threshold: .25 });
-  $$('video[data-lazy]').forEach(v => vio.observe(v));
+// ============================================================ loop
+const clock = new THREE.Clock(), v = new THREE.Vector3();
+const SPEED = +new URLSearchParams(location.search).get('speed') || 1;   // testing only: ?speed=4 plays the garage day faster
+let simT = 0;
+function frame() {
+	const dt = Math.min(clock.getDelta(), .05), time = clock.elapsedTime;
+	if (FOCUS) {
+		const k = 1 - Math.pow(.03, dt);                                 // ease, framerate independent
+		controls.target.lerp(FOCUS.target, k); cam.zoom += (FOCUS.zoom - cam.zoom) * k; cam.updateProjectionMatrix();
+		if (controls.target.distanceTo(FOCUS.target) < .002 && Math.abs(cam.zoom - FOCUS.zoom) < .002) FOCUS = null;
+	}
+	controls.update();
+	const sdt = dt * SPEED; simT += sdt; jobs.update(sdt); shams.update(simT, sdt);
+	if (FADE < .999) renderer.render(scene, cam);   // fully black: no need to draw the garage
+	// pins follow their 3D points
+	const W = innerWidth, H = innerHeight;
+	for (const p of PINS) {
+		const at = p.id === 'shams' ? shamsPin() : ROOM[p.id]; v.copy(at).project(cam);
+		const bob = REDUCED ? 0 : Math.sin(time * 2 + at.x) * 4;
+		PIN_EL[p.id].style.translate = `${(v.x * .5 + .5) * W}px ${(-v.y * .5 + .5) * H + bob}px`;
+	}
+	requestAnimationFrame(frame);
 }
-
-function scrollFx(scenes) {
-  const bar = $('.bar');
-  const darks = [...$$('.dark'), ...$$('.scene')];
-  let ticking = false;
-  const onScroll = () => {
-    const y = scrollY, probe = bar.offsetHeight / 2;
-    bar.classList.toggle('solid', y > 30);
-    bar.classList.toggle('on-dark', darks.some(d => { const r = d.getBoundingClientRect(); return r.top <= probe && r.bottom >= probe; }));
-    scenes.forEach(s => s.update());
-    ticking = false;
-  };
-  addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
-  addEventListener('resize', onScroll);
-  onScroll();
-}
-
-// collab form: send to FormSubmit (email) in the background, thank the person in place
-function form() {
-  const f = $('form[name="collab"]');
-  f.addEventListener('submit', async e => {
-    e.preventDefault();
-    const btn = $('button[type="submit"]', f);
-    btn.disabled = true;
-    const local = /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname);
-    try {
-      if (!local) {
-        const r = await fetch('https://formsubmit.co/ajax/seif.shams6655@gmail.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
-        if (!r.ok) throw new Error(r.status);
-      }
-      f.innerHTML = `<div class="sent"><img src="assets/emblem.webp" alt=""><p>${lang === 'ar' ? 'وصلت! هرد عليك قريب.' : 'Got it! I’ll get back to you soon.'}</p></div>`;
-    } catch {
-      btn.disabled = false;
-      alert(lang === 'ar' ? 'حصلت مشكلة، ابعتلي إيميل على طول.' : 'Something went wrong, please email me directly.');
-    }
-  });
-}
-
-// start: show the page first, then wire each part on its own so one failure can't blank the page
-document.body.classList.add('ready');
-const safe = f => { try { f(); } catch (e) { console.error(e); } };
-let scenes = [];
-safe(build);
-safe(form);
-safe(() => { if (store.get('lang') === 'en') setLang('en'); else fillText(); });
-safe(() => { scenes = [new Scene($('#seriesScene'), i => SERIES[i].say[lang]), new Scene($('#stepsScene'), i => STEP_SAY[lang][i])]; });
-safe(observe);
-safe(() => scrollFx(scenes));
-safe(() => $('#lang').addEventListener('click', () => setLang(lang === 'ar' ? 'en' : 'ar')));
-safe(coverShams);
+applyLang(); buildWho(); onScroll();
+requestAnimationFrame(frame);
+window.__garageReady = true;
+setTimeout(() => $('#load').classList.add('done'), 150);
+window.__garage = {scene, cam, controls, shams, jobs, CAR, carLocal, THREE};
