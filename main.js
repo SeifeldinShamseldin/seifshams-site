@@ -62,38 +62,44 @@ const hemi = new THREE.HemisphereLight('#fff4e4', '#8a7a68', 1.15); scene.add(he
 const sun = new THREE.DirectionalLight('#ffd9a8', 3.6); sun.castShadow = true;
 sun.shadow.mapSize.setScalar(SMALL ? 1024 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
 Object.assign(sun.shadow.camera, {left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40});
-await Promise.race([Promise.all([document.fonts.load('400 100px Anton'), document.fonts.load('700 30px Cairo')]), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});   // the neon + TV text use the web fonts
+// ============================================================ start loading the E92 and Shams now; the garage opens without waiting for them
+const draco = new DRACOLoader().setDecoderPath('lib/three/examples/jsm/libs/draco/gltf/');
+const gltf = new GLTFLoader().setDRACOLoader(draco);
+const GOT = {}, SIZE = {'assets/e92.glb': 1.15e6, 'assets/shams.glb': 0.4e6};
+const bar = () => { const t = Object.values(SIZE).reduce((a, b) => a + b, 0), g = Object.keys(SIZE).reduce((a, k) => a + Math.min(GOT[k] || 0, SIZE[k]), 0); const el = $('#arriveBar'); if (el) el.style.width = Math.round(6 + g / t * 92) + '%'; };
+const load = (u) => new Promise((ok, no) => gltf.load(u, (r) => { GOT[u] = SIZE[u]; bar(); ok(r); }, (e) => { GOT[u] = e.loaded; bar(); }, no));
+const MODELS = Promise.all([load('assets/e92.glb'), load('assets/shams.glb'), fetch('assets/shams.json').then((r) => r.json())]);
+MODELS.catch(() => {});   // handled below
+await Promise.race([Promise.all([document.fonts.load('400 100px Anton'), document.fonts.load('700 30px Cairo')]), new Promise((r) => setTimeout(r, 1000))]).catch(() => {});   // the neon + TV text use the web fonts
 const ROOM = buildRoom(scene);
 sun.position.set(-RX - 9, 7.5, ROOM.windowLight.z + 2.5); sun.target.position.set(0.5, 0, ROOM.windowLight.z + .5); scene.add(sun, sun.target);
 const key = new THREE.DirectionalLight('#ffffff', 1.1); key.position.set(6, 9, 7); scene.add(key);          // from the viewer side, no shadow: keeps faces readable
-const lamp = new THREE.PointLight('#ffe2b8', 14, 9, 1.6); lamp.position.set(0.6, 3.2, 0.4); lamp.castShadow = false;   // a point-light shadow draws the whole room six more times every frame lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.002; scene.add(lamp);
+const lamp = new THREE.PointLight('#ffe2b8', 14, 9, 1.6); lamp.position.set(0.6, 3.2, 0.4); lamp.castShadow = false; scene.add(lamp);   // no point-light shadow: it draws the whole room six more times every frame
 
-// ============================================================ load the E92 and Shams
-const manager = new THREE.LoadingManager();
-const draco = new DRACOLoader(manager).setDecoderPath('lib/three/examples/jsm/libs/draco/gltf/');
-const gltf = new GLTFLoader(manager).setDRACOLoader(draco);
-const GOT = {}, SIZE = {'assets/e92.glb': 1.26e6, 'assets/shams.glb': 1.06e6};
-const bar = () => { const t = Object.values(SIZE).reduce((a, b) => a + b, 0), g = Object.keys(SIZE).reduce((a, k) => a + Math.min(GOT[k] || 0, SIZE[k]), 0); $('#loadBar').style.width = Math.round(8 + g / t * 90) + '%'; };
-const load = (u) => new Promise((ok, no) => gltf.load(u, (r) => { GOT[u] = SIZE[u]; bar(); ok(r); }, (e) => { GOT[u] = e.loaded; bar(); }, no));
 
 const CAR_AT = new THREE.Vector3(0.15, 0, -0.5), CAR_YAW = -0.42;
-let shams = null;
-let carG, shG, shJ;
-try { [carG, shG, shJ] = await Promise.all([load('assets/e92.glb'), load('assets/shams.glb'), fetch('assets/shams.json').then((r) => r.json())]); }
-catch (e) { window.showFallback && window.showFallback(); throw e; }   // a file that did not arrive: the plain links page
+let shams = null, jobs = null, CAR = null, carLocal = null, ARRIVED = -1;   // ARRIVED: the time the car and Shams dropped in
+const CAM_PT = TARGET.clone().addScaledVector(VIEW_DIR, 40);
+async function addModels([carG, shG, shJ]) {
+	CAR = carG.scene; CAR.position.copy(CAR_AT); CAR.rotation.y = CAR_YAW;
+	CAR.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) if (m.envMapIntensity !== undefined) m.envMapIntensity = 1.2; } });
+	CAR.updateMatrixWorld(true);
+	carLocal = (x, y, z) => CAR.localToWorld(new THREE.Vector3(x, y, z));     // car space: +x = front, +z = the car's right side (camera side)
+	const sh = makeShams(shG.scene, shJ, {scale: 1.85}); sh.setCamera(CAM_PT);
+	// prepare the shaders off the main thread first, so the garage does not freeze when they appear
+	const tmp = new THREE.Group(); tmp.add(CAR, sh.root); tmp.visible = true;
+	try { await renderer.compileAsync(tmp, cam, scene); } catch (e) {}
+	scene.add(CAR, sh.root);
+	shams = sh;
+	// the garage day: lift, wheel, oil, and Shams walking between the jobs (jobs.js)
+	jobs = makeJobs({scene, shams, CAR, CAR_AT, CAR_YAW, carLocal, ROOM, RX, RZ, camPt: CAM_PT, startAt: new URLSearchParams(location.search).get('job')});   // ?job=tyre / ?job=oil: testing only
+	ARRIVED = clock.elapsedTime; PIN_EL.shams.classList.remove('pin--wait');
+	document.documentElement.classList.add('arrived');
+	Object.assign(window.__garage, {shams, jobs, CAR, carLocal}); window.__garageFull = true;
+}
 
-const CAR = carG.scene; CAR.position.copy(CAR_AT); CAR.rotation.y = CAR_YAW; scene.add(CAR);
-CAR.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) if (m.envMapIntensity !== undefined) m.envMapIntensity = 1.2; } });
-CAR.updateMatrixWorld(true);
-const carLocal = (x, y, z) => CAR.localToWorld(new THREE.Vector3(x, y, z));     // car space: +x = front, +z = the car's right side (camera side)
-
-shams = makeShams(shG.scene, shJ, {scale: 1.85});
-scene.add(shams.root);
-// the garage day: lift, wheel, oil, and Shams walking between the jobs (jobs.js)
-const CAM_PT = TARGET.clone().addScaledVector(VIEW_DIR, 40); shams.setCamera(CAM_PT);
-const jobs = makeJobs({scene, shams, CAR, CAR_AT, CAR_YAW, carLocal, ROOM, RX, RZ, camPt: CAM_PT, startAt: new URLSearchParams(location.search).get('job')});   // ?job=tyre / ?job=oil: testing only
-
-ROOM.shams = new THREE.Vector3(); const shamsPin = () => shams.headWorld(ROOM.shams).add(new THREE.Vector3(0, .42, 0));
+ROOM.shams = new THREE.Vector3(); const SHAMS_WAIT = new THREE.Vector3(1.6, 2.2, 1.2);
+const shamsPin = () => shams ? shams.headWorld(ROOM.shams).add(new THREE.Vector3(0, .42, 0)) : SHAMS_WAIT;
 
 // ============================================================ pins (HTML circles that follow 3D points) + dock + card
 const pinsEl = $('#pins'), PIN_EL = {};
@@ -125,11 +131,11 @@ function openCard(id, silent) {
 	$('#cardBody').innerHTML = body;
 	card.classList.add('open'); card.setAttribute('aria-hidden', 'false');
 	Object.values(PIN_EL).forEach((e) => e.classList.toggle('on', e.dataset.id === id));
-	if (!silent) { focusOn(id === 'shams' ? shamsPin() : ROOM[id]); shams.lookAt(id === 'shams' ? null : ROOM[id]); if (id === 'shams' || id === 'whatsapp' || id === 'email') shams.wave(); hideHint(); }
+	if (!silent) { focusOn(id === 'shams' ? shamsPin() : ROOM[id]); shams?.lookAt(id === 'shams' ? null : ROOM[id]); if (id === 'shams' || id === 'whatsapp' || id === 'email') shams?.wave(); hideHint(); }
 }
 function closeCard() {
 	OPEN = null; $('#card').classList.remove('open'); $('#card').setAttribute('aria-hidden', 'true');
-	Object.values(PIN_EL).forEach((e) => e.classList.remove('on')); focusOn(null); shams.lookAt(null);
+	Object.values(PIN_EL).forEach((e) => e.classList.remove('on')); focusOn(null); shams?.lookAt(null);
 }
 $('#cardX').addEventListener('click', closeCard);
 
@@ -159,8 +165,9 @@ function screenPlayer(mesh, files) {
 	addEventListener('pointerdown', () => { if (v.paused) v.play().catch(() => {}); }, {once: true});   // some phones wait for a first touch
 	return v;
 }
-screenPlayer(ROOM.tvScreen, EPISODES.map((x) => `assets/tv/${x}.mp4`));
-screenPlayer(ROOM.reelScreen, REEL_LIST.map((x) => `assets/tv/reel_${x}.mp4`));
+// the clips start after the car and Shams, so they don't share the connection with them
+const startScreens = () => { screenPlayer(ROOM.tvScreen, EPISODES.map((x) => `assets/tv/${x}.mp4`)); screenPlayer(ROOM.reelScreen, REEL_LIST.map((x) => `assets/tv/reel_${x}.mp4`)); };
+MODELS.then(startScreens, startScreens);
 
 // tap a screen: the TV opens the YouTube card, the reels screen opens the Instagram card
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let downAt = null;
@@ -200,7 +207,13 @@ function frame() {
 		if (controls.target.distanceTo(FOCUS.target) < .002 && Math.abs(cam.zoom - FOCUS.zoom) < .002) FOCUS = null;
 	}
 	controls.update();
-	const sdt = dt * SPEED; simT += sdt; jobs.update(sdt); shams.update(simT, sdt);
+	const sdt = dt * SPEED;
+	if (shams) {
+		simT += sdt; jobs.update(sdt); shams.update(simT, sdt);
+		// arrival: the car drops onto the lift, Shams hops in just after
+		const a = time - ARRIVED, drop = (t) => t >= 1 ? 0 : 1 - (1 - Math.pow(1 - Math.max(0, t), 3)) * (1 + Math.sin(Math.max(0, t) * Math.PI) * .12);
+		if (a < 1.2 && !REDUCED) { CAR.position.y += 1.6 * drop(a / .6); shams.root.position.y += 1.2 * drop((a - .25) / .55); }
+	}
 	if (FADE < .999) renderer.render(scene, cam);   // fully black: no need to draw the garage
 	// pins follow their 3D points
 	const W = innerWidth, H = innerHeight;
@@ -211,9 +224,11 @@ function frame() {
 	}
 	requestAnimationFrame(frame);
 }
+PIN_EL.shams.classList.add('pin--wait');
 applyLang(); buildWho(); onScroll();
 requestAnimationFrame(frame);
 window.__garageReady = true;
 scrollTo(0, 0); document.documentElement.classList.remove('loading');   // scrolling stays locked until the garage is ready
 setTimeout(() => $('#load').classList.add('done'), 150);
 window.__garage = {scene, cam, controls, shams, jobs, CAR, carLocal, THREE};
+MODELS.then(addModels).catch((e) => { console.warn('the car or Shams did not load', e); document.documentElement.classList.add('arrive-fail'); });

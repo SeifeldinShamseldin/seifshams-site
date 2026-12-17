@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Anton&family=Lalezar&family=Cairo:wght@400;600;800&family=Inter+Tight:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;700;800&family=Inter+Tight:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
 <link rel="modulepreload" href="lib/three/build/three.core.js">
 <link rel="modulepreload" href="lib/three/build/three.module.js">
@@ -26,9 +26,7 @@
 <link rel="modulepreload" href="room.js">
 <link rel="modulepreload" href="jobs.js">
 <link rel="modulepreload" href="shams.js">
-<link rel="preload" href="assets/e92.glb" as="fetch" crossorigin>
-<link rel="preload" href="assets/shams.glb" as="fetch" crossorigin>
-<link rel="preload" href="lib/three/examples/jsm/libs/draco/gltf/draco_decoder.wasm" as="fetch" crossorigin>
+
 </head>
 <body>
 
@@ -67,6 +65,7 @@
     <footer class="who__foot"><a href="#top" class="who__back" data-i18n="back"></a><span>© 2026 Seif Shams</span></footer>
   </section>
 </main>
+<div class="arrive" id="arrive" aria-live="polite"><span data-i18n="arrive">شمس جاي بالعربية…</span><div class="arrive__bar"><i id="arriveBar"></i></div></div>
 <div class="hint" id="hint"><span data-i18n="hint">دوس على الدبابيس، أو اسحب عشان تلف الجراج</span></div>
 
 <nav class="dock" id="dock" aria-label="Social"></nav>
@@ -113,7 +112,7 @@
   <div class="load__box">
     <img src="assets/emblem.webp" alt="" width="64" height="64">
     <p data-i18n="loading">شمس بيفتح الجراج…</p>
-    <div class="load__bar"><i id="loadBar"></i></div>
+    <div class="load__bar load__bar--run"><i id="loadBar"></i></div>
     <p class="load__slow">النت بطيء شوية… <button type="button" onclick="window.showFallback()">افتح الروابط على طول</button></p>
   </div>
 </div>
