@@ -51,8 +51,10 @@ controls.minPolarAngle = .62; controls.maxPolarAngle = 1.2;
 function fit() {
 	const w = innerWidth, h = innerHeight, a = w / h;
 	const need = a < .8 ? 7.0 : 4.95;                  // half-height in metres that keeps the whole room in view (phones need more)
-	const hh = Math.max(need, (a < .8 ? 5.7 : 7.9) / a);
-	cam.left = -hh * a - FRUST.shift; cam.right = hh * a - FRUST.shift; cam.top = hh; cam.bottom = -hh; cam.updateProjectionMatrix(); FRUST.hw = hh * a;
+	const PW = +new URLSearchParams(location.search).get('pw') || 4.9;   // phones: half-width in metres (smaller = closer); ?pw=: testing only
+	const hh = Math.max(need, (a < .8 ? PW : 7.9) / a);
+	const sx = a < .8 ? PW * .075 : 0;                // phones: the room slides a touch left, so its pins sit evenly between the edges
+	cam.left = -hh * a - FRUST.shift + sx; cam.right = hh * a - FRUST.shift + sx; cam.top = hh; cam.bottom = -hh; cam.updateProjectionMatrix(); FRUST.hw = hh * a;
 	renderer.setSize(w, h, false);
 }
 addEventListener('resize', fit); fit();
@@ -220,7 +222,8 @@ function frame() {
 	for (const p of PINS) {
 		const at = p.id === 'shams' ? shamsPin() : ROOM[p.id]; v.copy(at).project(cam);
 		const bob = REDUCED ? 0 : Math.sin(time * 2 + at.x) * 4;
-		PIN_EL[p.id].style.translate = `${(v.x * .5 + .5) * W}px ${(-v.y * .5 + .5) * H + bob}px`;
+		const px = Math.min(W - 26, Math.max(26, (v.x * .5 + .5) * W));   // a pin never leaves the screen
+		PIN_EL[p.id].style.translate = `${px}px ${(-v.y * .5 + .5) * H + bob}px`;
 	}
 	requestAnimationFrame(frame);
 }
