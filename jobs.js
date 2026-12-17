@@ -44,10 +44,9 @@ export function makeJobs({scene, shams, CAR, CAR_AT, CAR_YAW, carLocal, ROOM, RX
 	  const gp = new THREE.Mesh(new THREE.BoxGeometry(.08, .2, .09), dark); gp.position.set(0, .1, -.12); gp.rotation.x = .3; floorGun.add(gp); }
 
 	// ======================================================== the front-right wheel (tyre + rim) becomes one movable group
-	const spin = CAR.getObjectByName('spin_FR');
-	const HUB_L = new V3(1.38, .32, .88);
+		const HUB_L = new V3(1.38, .32, .88);
 	const WHEEL = new THREE.Group(); WHEEL.name = 'WHEEL_FR'; CAR.add(WHEEL); WHEEL.position.copy(HUB_L); CAR.updateMatrixWorld(true);
-	if (spin) for (const n of ['Cylinder028', 'Cylinder083', 'Cylinder084', 'Object084', 'Object085', 'Object103']) { const o = spin.getObjectByName(n); if (o) WHEEL.attach(o); }
+	const frw = CAR.getObjectByName('FRwheel'); if (frw) WHEEL.attach(frw);
 	const hubWorld = () => CAR.localToWorld(HUB_L.clone());
 	const carQ = () => new Q().setFromAxisAngle(new V3(0, 1, 0), CAR_YAW);
 	const FLAT = new Q().setFromAxisAngle(new V3(1, 0, 0), -Math.PI / 2);

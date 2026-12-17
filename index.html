@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="loading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -19,6 +19,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Anton&family=Lalezar&family=Cairo:wght@400;600;800&family=Inter+Tight:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="lib/three/build/three.core.js">
+<link rel="modulepreload" href="lib/three/build/three.module.js">
+<link rel="modulepreload" href="lib/three/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="lib/three/examples/jsm/loaders/DRACOLoader.js">
+<link rel="modulepreload" href="room.js">
+<link rel="modulepreload" href="jobs.js">
+<link rel="modulepreload" href="shams.js">
+<link rel="preload" href="assets/e92.glb" as="fetch" crossorigin>
+<link rel="preload" href="assets/shams.glb" as="fetch" crossorigin>
+<link rel="preload" href="lib/three/examples/jsm/libs/draco/gltf/draco_decoder.wasm" as="fetch" crossorigin>
 </head>
 <body>
 
@@ -91,11 +101,12 @@
     if (window.__garageReady) return;
     document.documentElement.classList.add('fb-on');
     var f = document.getElementById('fallback'); if (f) f.hidden = false;
-    var l = document.getElementById('load'); if (l) l.style.display = 'none';
+    var l = document.getElementById('load'); if (l) l.style.display = 'none'; document.documentElement.classList.remove('loading');
   };
-  window.addEventListener('error', function (e) { if (!window.__garageReady && (!e.target || e.target === window)) window.showFallback(); });
-  window.addEventListener('unhandledrejection', function () { if (!window.__garageReady) window.showFallback(); });
-  setTimeout(function () { if (!window.__garageReady) window.showFallback(); }, 30000);
+  // only errors from this site's own files count (Instagram and other apps add their own scripts that can throw)
+  window.addEventListener('error', function (e) { if (!window.__garageReady && e.filename && e.filename.indexOf(location.origin) === 0) window.showFallback(); });
+  // a slow connection: keep loading, but after 10 s offer the links right away
+  setTimeout(function () { if (!window.__garageReady) document.documentElement.classList.add('slow'); }, 10000);
 </script>
 <script nomodule>window.showFallback();</script>
 <div class="load" id="load">
@@ -103,11 +114,12 @@
     <img src="assets/emblem.webp" alt="" width="64" height="64">
     <p data-i18n="loading">شمس بيفتح الجراج…</p>
     <div class="load__bar"><i id="loadBar"></i></div>
+    <p class="load__slow">النت بطيء شوية… <button type="button" onclick="window.showFallback()">افتح الروابط على طول</button></p>
   </div>
 </div>
 
 <noscript><p class="nojs">Instagram: <a href="https://www.instagram.com/seif.shamss/">@seif.shamss</a> · YouTube: <a href="https://www.youtube.com/@seif.shamss">@seif.shamss</a> · TikTok: <a href="https://www.tiktok.com/@seif.shamss5">@seif.shamss5</a></p></noscript>
 
-<script type="module" src="main.js"></script>
+<script type="module" src="main.js" onerror="window.showFallback()"></script>
 </body>
 </html>

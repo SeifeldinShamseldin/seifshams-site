@@ -29,7 +29,8 @@ const canvas = $('#gl');
 const HAS_GL = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })();
 if (!HAS_GL) { window.showFallback && window.showFallback(); throw new Error('WebGL2 is not available'); }
 const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const SMALL = matchMedia('(max-width: 900px), (pointer: coarse)').matches;   // phones and tablets: lighter drawing
+renderer.setPixelRatio(Math.min(devicePixelRatio, SMALL ? 1.5 : 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
@@ -59,24 +60,27 @@ addEventListener('resize', fit); fit();
 // ============================================================ light: warm sun through the window, soft sky fill, a lamp over the car
 const hemi = new THREE.HemisphereLight('#fff4e4', '#8a7a68', 1.15); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffd9a8', 3.6); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+sun.shadow.mapSize.setScalar(SMALL ? 1024 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
 Object.assign(sun.shadow.camera, {left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40});
 await Promise.race([Promise.all([document.fonts.load('400 100px Anton'), document.fonts.load('700 30px Cairo')]), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});   // the neon + TV text use the web fonts
 const ROOM = buildRoom(scene);
 sun.position.set(-RX - 9, 7.5, ROOM.windowLight.z + 2.5); sun.target.position.set(0.5, 0, ROOM.windowLight.z + .5); scene.add(sun, sun.target);
 const key = new THREE.DirectionalLight('#ffffff', 1.1); key.position.set(6, 9, 7); scene.add(key);          // from the viewer side, no shadow: keeps faces readable
-const lamp = new THREE.PointLight('#ffe2b8', 14, 9, 1.6); lamp.position.set(0.6, 3.2, 0.4); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.002; scene.add(lamp);
+const lamp = new THREE.PointLight('#ffe2b8', 14, 9, 1.6); lamp.position.set(0.6, 3.2, 0.4); lamp.castShadow = false;   // a point-light shadow draws the whole room six more times every frame lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.002; scene.add(lamp);
 
 // ============================================================ load the E92 and Shams
 const manager = new THREE.LoadingManager();
-manager.onProgress = (_, a, b) => { $('#loadBar').style.width = Math.round(a / b * 100) + '%'; };
 const draco = new DRACOLoader(manager).setDecoderPath('lib/three/examples/jsm/libs/draco/gltf/');
 const gltf = new GLTFLoader(manager).setDRACOLoader(draco);
-const load = (u) => new Promise((ok, no) => gltf.load(u, ok, (e) => { if (e.total) $('#loadBar').style.width = Math.round(e.loaded / e.total * 100) + '%'; }, no));
+const GOT = {}, SIZE = {'assets/e92.glb': 1.26e6, 'assets/shams.glb': 1.06e6};
+const bar = () => { const t = Object.values(SIZE).reduce((a, b) => a + b, 0), g = Object.keys(SIZE).reduce((a, k) => a + Math.min(GOT[k] || 0, SIZE[k]), 0); $('#loadBar').style.width = Math.round(8 + g / t * 90) + '%'; };
+const load = (u) => new Promise((ok, no) => gltf.load(u, (r) => { GOT[u] = SIZE[u]; bar(); ok(r); }, (e) => { GOT[u] = e.loaded; bar(); }, no));
 
 const CAR_AT = new THREE.Vector3(0.15, 0, -0.5), CAR_YAW = -0.42;
 let shams = null;
-const [carG, shG, shJ] = await Promise.all([load('assets/e92.glb'), load('assets/shams.glb'), fetch('assets/shams.json').then((r) => r.json())]);
+let carG, shG, shJ;
+try { [carG, shG, shJ] = await Promise.all([load('assets/e92.glb'), load('assets/shams.glb'), fetch('assets/shams.json').then((r) => r.json())]); }
+catch (e) { window.showFallback && window.showFallback(); throw e; }   // a file that did not arrive: the plain links page
 
 const CAR = carG.scene; CAR.position.copy(CAR_AT); CAR.rotation.y = CAR_YAW; scene.add(CAR);
 CAR.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) if (m.envMapIntensity !== undefined) m.envMapIntensity = 1.2; } });
@@ -210,5 +214,6 @@ function frame() {
 applyLang(); buildWho(); onScroll();
 requestAnimationFrame(frame);
 window.__garageReady = true;
+scrollTo(0, 0); document.documentElement.classList.remove('loading');   // scrolling stays locked until the garage is ready
 setTimeout(() => $('#load').classList.add('done'), 150);
 window.__garage = {scene, cam, controls, shams, jobs, CAR, carLocal, THREE};

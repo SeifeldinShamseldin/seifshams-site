@@ -230,3 +230,10 @@ html.fb-on #gl, html.fb-on #pins, html.fb-on .bar, html.fb-on .page, html.fb-on 
   .dock { gap: 3px; padding: 5px; } .dock button { width: 36px; height: 36px; } .dock svg { width: 18px; height: 18px; }
   .hint { font-size: 11px; white-space: normal; width: max-content; max-width: 92vw; text-align: center; }
 }
+
+/* while the garage loads: no scrolling under the loading screen */
+html.loading, html.loading body { overflow: hidden; height: 100%; overscroll-behavior: none; }
+.load { touch-action: none; overscroll-behavior: none; }
+.load__slow { display: none; font-size: 14px; font-weight: 600; opacity: .8; }
+html.slow .load__slow { display: block; }
+.load__slow button { display: block; margin: 8px auto 0; font: inherit; font-weight: 800; color: var(--ink); background: var(--yellow); border: 2px solid var(--ink); border-radius: 99px; padding: 6px 16px; cursor: pointer; }
