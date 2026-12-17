@@ -30,7 +30,7 @@ const HAS_GL = (() => { try { return !!document.createElement('canvas').getConte
 if (!HAS_GL) { window.showFallback && window.showFallback(); throw new Error('WebGL2 is not available'); }
 const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'});
 const SMALL = matchMedia('(max-width: 900px), (pointer: coarse)').matches;   // phones and tablets: lighter drawing
-renderer.setPixelRatio(Math.min(devicePixelRatio, SMALL ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
@@ -52,9 +52,9 @@ const VIEW = {w: innerWidth, h: innerHeight};   // the size the picture is drawn
 function fit() {
 	const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, a = w / h; VIEW.w = w; VIEW.h = h;
 	const need = a < .8 ? 7.0 : 4.95;                  // half-height in metres that keeps the whole room in view (phones need more)
-	const PW = +new URLSearchParams(location.search).get('pw') || 4.6;   // phones: half-width in metres (smaller = closer); ?pw=: testing only
+	const PW = +new URLSearchParams(location.search).get('pw') || 6.4;   // phones: half-width in metres (smaller = closer); ?pw=: testing only
 	const hh = Math.max(need, (a < .8 ? PW : 7.9) / a);
-	const sx = a < .8 ? PW * .075 : 0;                // phones: the room slides a touch left, so its pins sit evenly between the edges
+	const sx = a < .8 ? PW * .035 : 0;                // phones: the room slides a touch left, so its pins sit evenly between the edges
 	cam.left = -hh * a - FRUST.shift + sx; cam.right = hh * a - FRUST.shift + sx; cam.top = hh; cam.bottom = -hh; cam.updateProjectionMatrix(); FRUST.hw = hh * a;
 	renderer.setSize(w, h, false);
 }
@@ -63,7 +63,7 @@ addEventListener('resize', fit); window.visualViewport?.addEventListener('resize
 // ============================================================ light: warm sun through the window, soft sky fill, a lamp over the car
 const hemi = new THREE.HemisphereLight('#fff4e4', '#8a7a68', 1.15); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffd9a8', 3.6); sun.castShadow = true;
-sun.shadow.mapSize.setScalar(SMALL ? 1024 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+sun.shadow.mapSize.setScalar(2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
 Object.assign(sun.shadow.camera, {left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40});
 // ============================================================ start loading the E92 and Shams now; the garage opens without waiting for them
 const draco = new DRACOLoader().setDecoderPath('lib/three/examples/jsm/libs/draco/gltf/');
