@@ -48,16 +48,17 @@ const AZ0 = Math.atan2(VIEW_DIR.x, VIEW_DIR.z);
 controls.minAzimuthAngle = AZ0 - .62; controls.maxAzimuthAngle = AZ0 + .62;
 controls.minPolarAngle = .62; controls.maxPolarAngle = 1.2;
 
+const VIEW = {w: innerWidth, h: innerHeight};   // the size the picture is drawn at = the canvas's real size on screen
 function fit() {
-	const w = innerWidth, h = innerHeight, a = w / h;
+	const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, a = w / h; VIEW.w = w; VIEW.h = h;
 	const need = a < .8 ? 7.0 : 4.95;                  // half-height in metres that keeps the whole room in view (phones need more)
-	const PW = +new URLSearchParams(location.search).get('pw') || 4.9;   // phones: half-width in metres (smaller = closer); ?pw=: testing only
+	const PW = +new URLSearchParams(location.search).get('pw') || 4.6;   // phones: half-width in metres (smaller = closer); ?pw=: testing only
 	const hh = Math.max(need, (a < .8 ? PW : 7.9) / a);
 	const sx = a < .8 ? PW * .075 : 0;                // phones: the room slides a touch left, so its pins sit evenly between the edges
 	cam.left = -hh * a - FRUST.shift + sx; cam.right = hh * a - FRUST.shift + sx; cam.top = hh; cam.bottom = -hh; cam.updateProjectionMatrix(); FRUST.hw = hh * a;
 	renderer.setSize(w, h, false);
 }
-addEventListener('resize', fit); fit();
+addEventListener('resize', fit); window.visualViewport?.addEventListener('resize', fit); new ResizeObserver(fit).observe(canvas); fit();
 
 // ============================================================ light: warm sun through the window, soft sky fill, a lamp over the car
 const hemi = new THREE.HemisphereLight('#fff4e4', '#8a7a68', 1.15); scene.add(hemi);
@@ -176,7 +177,7 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let downAt = null;
 canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
 canvas.addEventListener('pointerup', (e) => {
 	if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
-	ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam);
+	ndc.set(e.clientX / VIEW.w * 2 - 1, -(e.clientY / VIEW.h) * 2 + 1); ray.setFromCamera(ndc, cam);
 	const hit = ray.intersectObjects([ROOM.tvScreen, ROOM.reelScreen])[0];
 	if (hit) openCard(hit.object === ROOM.tvScreen ? 'youtube' : 'instagram');
 });
@@ -218,7 +219,7 @@ function frame() {
 	}
 	if (FADE < .999) renderer.render(scene, cam);   // fully black: no need to draw the garage
 	// pins follow their 3D points
-	const W = innerWidth, H = innerHeight;
+	const W = VIEW.w, H = VIEW.h;
 	for (const p of PINS) {
 		const at = p.id === 'shams' ? shamsPin() : ROOM[p.id]; v.copy(at).project(cam);
 		const bob = REDUCED ? 0 : Math.sin(time * 2 + at.x) * 4;

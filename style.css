@@ -11,7 +11,7 @@ html[lang="en"] body { font-family: 'Inter Tight', 'Cairo', system-ui, sans-seri
 body { background: radial-gradient(120% 90% at 50% 40%, #f6f2ec 0%, var(--paper) 55%, var(--paper2) 100%); }
 a { color: inherit; }
 
-#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: pan-y; cursor: grab; }
+#gl { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: pan-y; cursor: grab; }
 html { scroll-behavior: smooth; }
 #gl:active { cursor: grabbing; }
 
