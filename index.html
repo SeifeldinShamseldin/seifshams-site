@@ -1,124 +1,136 @@
 <!doctype html>
-<html lang="ar" dir="rtl" class="loading">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>سيف شمس · Seif Shams</title>
-<meta name="description" content="جراج سيف شمس: شمس بيصلّح الـE92. دوس على أي دبوس تلاقي إنستجرام، يوتيوب، تيك توك، فيسبوك، أو كلمني على طول.">
-<meta name="theme-color" content="#efebe4">
-<link rel="canonical" href="https://seifshams.com/">
+<meta name="description" content="سيف شمس وشمس: ريلز عربيات بالمصري، وكل عربية ومكنة فيها مرسومة 3D على Blender. Car explainers in Egyptian Arabic, every car and engine built in Blender.">
+<meta name="claude:search" content="An Arabic-first portfolio for a car explainer creator in cream, ink and signal yellow: his portrait where the cursor paints a liquid window showing his 3D robot mechanic in the same pose, giant scrolling words with his signature, a sideways gallery of Blender renders, a reels grid with real view numbers and a dark footer card.">
+<meta name="theme-color" content="#FDF1E2">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://seifshams.com/">
 <meta property="og:title" content="سيف شمس · Seif Shams">
-<meta property="og:image" content="https://seifshams.com/assets/og.jpg">
+<meta property="og:description" content="ريلز عربيات بالمصري، وكل عربية ومكنة مرسومة 3D على Blender. Car explainers in Egyptian Arabic, all drawn in Blender.">
+<meta property="og:image" content="https://seifshams.com/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:description" content="Car content in Egyptian Arabic · Instagram · YouTube · TikTok · Facebook">
-<link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="canonical" href="https://seifshams.com/">
+<link rel="icon" href="img/shams_logo.svg">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;700;800&family=Inter+Tight:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css">
-<link rel="modulepreload" href="lib/three/build/three.core.js">
-<link rel="modulepreload" href="lib/three/build/three.module.js">
-<link rel="modulepreload" href="lib/three/examples/jsm/loaders/GLTFLoader.js">
-<link rel="modulepreload" href="lib/three/examples/jsm/loaders/DRACOLoader.js">
-<link rel="modulepreload" href="room.js">
-<link rel="modulepreload" href="jobs.js">
-<link rel="modulepreload" href="shams.js">
-
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Alexandria:wght@300;400;600;800;900&family=Instrument+Serif&family=Amiri:wght@400;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/shams_wide.webp" media="(min-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="img/shams_tall.webp" media="(max-aspect-ratio: 9/10)">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 
-<canvas id="gl" aria-label="3D garage: Shams fixing a BMW E92"></canvas>
-<div id="pins" aria-label="Links"></div>
-
-<header class="bar">
-  <a class="brand" href="#" aria-label="Seif Shams">
-    <img src="assets/emblem.webp" alt="" width="38" height="38">
-    <span>SEIF <b>SHAMS</b></span>
-  </a>
-  <div class="bar__end">
-    <button class="lang" id="lang" type="button" aria-label="Language">EN</button>
-  </div>
+<header class="nav" id="nav">
+ <a class="brand" href="#top" aria-label="Seif Shams">
+  <img src="img/shams_logo.svg" alt="">
+  <span class="name"><i class="sf" data-en="SEIF">سيف</i><b data-en="SHAMS">شمس</b></span>
+ </a>
+ <div class="navr">
+  <button class="pill ghost" id="lang" type="button">English</button>
+  <a class="pill" data-link="whatsapp" target="_blank" rel="noopener"><span data-en="Talk to me">كلمني</span><i class="arr">↗</i></a>
+  <button class="burger" id="burger" type="button" aria-label="menu"><i></i><i></i></button>
+ </div>
 </header>
 
-
-
-<div class="fade" id="fade" aria-hidden="true"></div>
-<main class="page">
-  <section class="hero-space" id="top">
-    <a class="cue" href="#who" aria-label="Scroll down"><span class="cue__swing"><span class="cue__t" data-i18n="cue"></span>
-      <svg class="cue__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg></span></a>
-  </section>
-  <section class="who" id="who">
-    <div class="who__in">
-      <figure class="who__photo"><img src="assets/seif.webp" alt="Seif Shams with Shams" width="800" height="800" loading="lazy"></figure>
-      <div class="who__text">
-        <span class="who__tag" data-i18n="who_tag"></span>
-        <h1 class="who__name" data-i18n="who_name"></h1>
-        <p class="who__latin">SEIF SHAMS</p>
-        <p class="who__p" data-i18n="who_p"></p>
-        <ul class="who__chips" id="whoChips"></ul>
-      </div>
-    </div>
-    <footer class="who__foot"><a href="#top" class="who__back" data-i18n="back"></a><span>© 2026 Seif Shams</span></footer>
-  </section>
-</main>
-<div class="arrive" id="arrive" aria-live="polite"><span data-i18n="arrive">شمس جاي بالعربية…</span><div class="arrive__bar"><i id="arriveBar"></i></div></div>
-<div class="hint" id="hint"><span data-i18n="hint">دوس على الدبابيس، أو اسحب عشان تلف الجراج</span></div>
-
-<nav class="dock" id="dock" aria-label="Social"></nav>
-
-<aside class="card" id="card" aria-hidden="true" role="dialog">
-  <button class="card__x" id="cardX" type="button" aria-label="Close">×</button>
-  <div class="card__badge" id="cardBadge"></div>
-  <h2 class="card__h" id="cardH"></h2>
-  <p class="card__p" id="cardP"></p>
-  <div class="card__body" id="cardBody"></div>
-</aside>
-
-<!-- shown only if this phone or browser can't run the 3D garage -->
-<div class="fb" id="fallback" hidden>
-  <img src="assets/emblem.webp" alt="" width="72" height="72">
-  <h1>سيف شمس</h1>
-  <p class="fb__latin">SEIF SHAMS</p>
-  <p class="fb__p">مصري عايش في ميونخ، ألمانيا. مهندس روبوتات، وبعمل محتوى عربيات بالمصري.</p>
-  <nav class="fb__links">
-    <a href="https://www.instagram.com/seif.shamss/" style="--c:#e1306c">Instagram</a>
-    <a href="https://www.youtube.com/@seif.shamss" style="--c:#ff0033">YouTube</a>
-    <a href="https://www.tiktok.com/@seif.shamss5" style="--c:#111">TikTok</a>
-    <a href="https://www.facebook.com/share/1BhuEBt1Fe/" style="--c:#1877f2">Facebook</a>
-    <a href="https://www.linkedin.com/in/seifeldin-shamseldin-954157178" style="--c:#0a66c2">LinkedIn</a>
-    <a href="https://wa.me/491788199827" style="--c:#25d366">WhatsApp</a>
-    <a href="mailto:seif.shams6655@gmail.com" style="--c:#2350ff">Email</a>
-  </nav>
-</div>
-<script>
-  // the safety net: no WebGL, no modules, a load error or a load that never ends -> the plain links page
-  window.showFallback = function () {
-    if (window.__garageReady) return;
-    document.documentElement.classList.add('fb-on');
-    var f = document.getElementById('fallback'); if (f) f.hidden = false;
-    var l = document.getElementById('load'); if (l) l.style.display = 'none'; document.documentElement.classList.remove('loading');
-  };
-  // only errors from this site's own files count (Instagram and other apps add their own scripts that can throw)
-  window.addEventListener('error', function (e) { if (!window.__garageReady && e.filename && e.filename.indexOf(location.origin) === 0) window.showFallback(); });
-  // a slow connection: keep loading, but after 10 s offer the links right away
-  setTimeout(function () { if (!window.__garageReady) document.documentElement.classList.add('slow'); }, 10000);
-</script>
-<script nomodule>window.showFallback();</script>
-<div class="load" id="load">
-  <div class="load__box">
-    <img src="assets/emblem.webp" alt="" width="64" height="64">
-    <p data-i18n="loading">شمس بيفتح الجراج…</p>
-    <div class="load__bar load__bar--run"><i id="loadBar"></i></div>
-    <p class="load__slow">النت بطيء شوية… <button type="button" onclick="window.showFallback()">افتح الروابط على طول</button></p>
+<nav class="menu" id="menu" aria-hidden="true">
+ <div class="menu-in">
+  <div class="mcol">
+   <small data-en="Pages">الصفحات</small>
+   <a href="#top" data-en="Home">الرئيسية</a>
+   <a href="#gallery" data-en="Blender work">شغل البلندر</a>
+   <a href="#reels" data-en="Reels">الريلز</a>
   </div>
-</div>
+  <div class="mcol">
+   <small data-en="Follow">تابعنا</small>
+   <a data-link="instagram" target="_blank" rel="noopener">Instagram</a>
+   <a data-link="tiktok" target="_blank" rel="noopener">TikTok</a>
+   <a data-link="youtube" target="_blank" rel="noopener">YouTube</a>
+   <a data-link="linkedin" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+  <img class="mshams" src="img/shams_bust.webp" alt="">
+ </div>
+</nav>
 
-<noscript><p class="nojs">Instagram: <a href="https://www.instagram.com/seif.shamss/">@seif.shamss</a> · YouTube: <a href="https://www.youtube.com/@seif.shamss">@seif.shamss</a> · TikTok: <a href="https://www.tiktok.com/@seif.shamss5">@seif.shamss5</a></p></noscript>
+<main id="top">
 
-<script type="module" src="main.js" onerror="window.showFallback()"></script>
-</body>
-</html>
+<!-- 1 HERO: Shams is the main one. The cursor paints a liquid window: Seif is the one behind Shams. -->
+<section class="s hero" data-nav="light" id="hero">
+ <div class="hero-pic" id="heroPic">
+  <picture>
+   <source media="(max-aspect-ratio: 9/10)" srcset="img/shams_tall.webp">
+   <img id="heroImg" src="img/shams_wide.webp" alt="شمس" data-en-alt="Shams">
+  </picture>
+  <canvas id="reveal" aria-hidden="true"></canvas>
+ </div>
+ <p class="hint" id="hint"><span class="dot"></span><span data-en="Move the cursor: who's behind Shams?">حرّك الماوس… شوف مين ورا شمس</span></p>
+ <p class="hero-role"><span data-en="Car content creator">صانع محتوى عربيات</span><b>·</b><span data-en="Everything drawn in Blender">كل حاجة مرسومة على Blender</span></p>
+</section>
+
+<!-- 2 MARQUEE + his signature -->
+<section class="s marquee" data-nav="dark" id="marquee">
+ <div class="m-stick">
+  <div class="rows">
+   <div class="row sf cy" data-dir="1"><span data-en="PIECE BY PIECE · PIECE BY PIECE · PIECE BY PIECE · ">حتة حتة · حتة حتة · حتة حتة · حتة حتة · </span></div>
+   <div class="row hv" data-dir="-1"><span data-en="EXPLAINED IN EGYPTIAN · EXPLAINED IN EGYPTIAN · ">وبنشرحهالك بالمصري · وبنشرحهالك بالمصري · </span></div>
+  </div>
+  <figure class="m-pic" id="mPic">
+   <img src="img/half_grey.webp" alt="نص سيف ونص شمس">
+   <svg class="sign" id="sign" viewBox="0 0 900 300" aria-label="Seif Shams"><text x="450" y="205" text-anchor="middle">Seif Shams</text></svg>
+  </figure>
+ </div>
+</section>
+
+<!-- 3 ONE LINE -->
+<section class="s manifesto" data-nav="dark">
+ <div class="emblem"><img src="img/blender.svg" alt=""><small data-en="All in Blender">كله على Blender</small></div>
+ <h2 class="big reveal" data-en-html="WE TAKE THE CAR APART <i>PIECE BY PIECE</i>, DRAW EVERY BOLT <i>BY HAND</i> IN BLENDER, AND EXPLAIN IT <i>IN EGYPTIAN</i>.">بنفك العربية <i>حتة حتة</i>، بنرسم كل مسمار فيها <i>بإيدينا</i> على Blender، وبنشرحهالك <i>بالمصري</i>.</h2>
+</section>
+
+<!-- 4 BLENDER WORK: simple, the Blender logo, one picture per thing -->
+<section class="s work" data-nav="light" id="gallery">
+ <div class="w-head">
+  <div class="made"><img src="img/blender.svg" alt="Blender"><span><small data-en="Made in">معمول على</small><b>Blender</b></span></div>
+  <p data-en="Every car and engine you see is drawn, not filmed.">كل عربية ومكنة بتشوفها مرسومة، مش متصورة.</p>
+ </div>
+ <figure class="w-main reveal"><video muted playsinline loop preload="none" poster="img/hero_film_wide.webp" data-src="vid/hero_film_wide.mp4"></video><figcaption data-en="The Falken E92 drifts round the F1">الفالكن E92 بتدرفت حوالين الـF1</figcaption></figure>
+ <div class="w-row">
+  <figure class="w reveal"><video muted playsinline loop preload="none" poster="img/engine_2jz_poster.jpg" data-src="vid/engine_2jz.mp4" data-src-phone="vid/engine_2jz_phone.mp4"></video><figcaption data-en="2JZ, from inside">الـ2JZ من جوه</figcaption></figure>
+  <figure class="w reveal"><img src="img/world_cairo.webp" alt="" loading="lazy"><figcaption data-en="Cairo in 3D">القاهرة 3D</figcaption></figure>
+  <figure class="w reveal"><img src="img/part_brake.jpg" alt="" loading="lazy"><figcaption data-en="Brakes">الفرامل</figcaption></figure>
+ </div>
+</section>
+
+<!-- 5 REELS: the numbers + the fanned cards -->
+<section class="s reels" data-nav="dark" id="reels">
+ <div class="sec-head">
+  <h2><b data-en="REELS">الريلز</b><i class="sf cy" data-en="HALL OF FAME">قاعة الشهرة</i></h2>
+  <p data-en="Last 30 days, Instagram + TikTok + YouTube (Dec 2026).">آخر ٣٠ يوم، إنستجرام + تيك توك + يوتيوب (ديسمبر ٢٠٢٦).</p>
+ </div>
+ <div class="nb-row">
+  <div class="nb"><b data-en="2.5M+">+٢٫٥ مليون</b><span data-en="views a month">مشاهدة في الشهر</span></div>
+  <div class="nb"><b data-en="1.1M+">+١٫١ مليون</b><span data-en="minutes watched">دقيقة مشاهدة</span></div>
+  <div class="nb"><b data-en="72K+">+٧٢ ألف</b><span data-en="likes">لايك</span></div>
+  <div class="nb"><b data-en="5.4%">٥٫٤٪</b><span data-en="Instagram engagement">تفاعل على إنستجرام</span></div>
+ </div>
+ <div class="fan" id="fan"></div>
+ <div class="icons" data-icons></div>
+</section>
+
+<!-- 6 FOOTER CARD -->
+<footer class="s foot" data-nav="dark">
+ <div class="glow"></div>
+ <div class="card-f">
+  <svg class="fsign" viewBox="0 0 900 300" aria-hidden="true"><text x="450" y="205" text-anchor="middle">Seif Shams</text></svg>
+  <h2><b data-en="ALWAYS TAKING IT">دايماً بنفكها</b><i class="sf cy" data-en="DOWN TO THE LAST BOLT.">لآخر مسمار.</i></h2>
+  <img class="f-shams" src="img/shams_bust.webp" alt="" loading="lazy">
+  <div class="icons" data-icons></div>
+  <a class="pill" data-link="whatsapp" target="_blank" rel="noopener"><span data-en="Business enquiries">للتعاون والإعلانات</span><i class="arr">↗</i></a>
+ </div>
+ <div class="f-bot"><span>© 2026 Seif Shams</span><a data-link="email" data-en="Email">إيميل</a></div>
+</footer>
+
+</main>
+<script src="site.js"></script>
+</body></html>
