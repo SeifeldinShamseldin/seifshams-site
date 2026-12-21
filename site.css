@@ -426,3 +426,84 @@ h2 i,h3 i{font-family:var(--sf);font-style:normal;font-weight:400;text-transform
 /* site_v24 (Seif): the top bar is only the language button + كلمني (no menu), on phones too; the Blender section keeps the drift film + the 2JZ */
 .navr .ghost{display:inline-flex!important}
 .w-row{grid-template-columns:1fr!important}
+
+/* ================= site_v25: ONE spacing system for the whole page =================
+   (Seif: «spacing is bad … not good with other sizes … make it consistent»)
+   one side margin, one content width, the SAME space above and below every section (based on the width, not the height),
+   one heading size, one gap scale, every section head centred the same way */
+:root{
+ --gut:clamp(20px,5vw,72px);           /* side margin */
+ --wrap:1200px;                         /* content width */
+ --sec:clamp(80px,10vw,150px);          /* space above AND below every section */
+ --g1:clamp(10px,1.2vw,16px);           /* small gap: title -> its line */
+ --g2:clamp(20px,2.4vw,32px);           /* medium gap: between items */
+ --g3:clamp(36px,4.4vw,64px);           /* big gap: head -> content */
+ --h2:clamp(40px,6vw,96px);             /* every section title */
+ --lede:clamp(16px,1.3vw,19px);         /* every line under a title */
+}
+.about,.manifesto,.work,.reels{padding:var(--sec) var(--gut)!important}
+.foot{padding:var(--sec) var(--gut) 20px!important}
+
+/* titles: one size, one line height */
+.about h2,.sec-head h2,.card-f h2{font-size:var(--h2)!important}
+.made b{font-size:var(--h2)!important}
+.about h2 i,.sec-head h2 i,.card-f h2 i{margin-top:var(--g1)}
+
+/* about */
+.ab-in{max-width:var(--wrap)}
+.ab-logo{width:clamp(96px,10vw,150px);margin-bottom:var(--g2)}
+.ab-line{margin-top:var(--g2);font-size:clamp(19px,1.9vw,28px);max-width:26em}
+.ab-facts{list-style:none;margin:var(--g3) auto 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,820px);border-top:1px solid #1d1a1726}
+.ab-facts li{display:flex;flex-direction:column;align-items:center;gap:4px;padding:var(--g2) var(--g1) 0}
+.ab-facts li+li{border-inline-start:1px solid #1d1a171a}
+.ab-facts b{font:900 clamp(22px,2.4vw,36px)/1.1 var(--hv);font-stretch:118%}
+:lang(ar) .ab-facts b{font-family:var(--body);font-weight:800;line-height:1.3}
+.ab-facts span{font-size:var(--lede);opacity:.72}
+
+/* manifesto */
+.emblem{margin-bottom:var(--g3)}
+
+/* section heads: centred, title then its line */
+.sec-head,.w-head{max-width:var(--wrap)!important;margin:0 auto var(--g3)!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center;gap:var(--g2)!important}
+.sec-head h2{align-items:center}
+.sec-head p,.w-head p{font-size:var(--lede)!important;max-width:30em;opacity:.75}
+.made{flex-direction:row}
+
+/* Blender work: one width */
+.w-main,.w-row{max-width:var(--wrap)!important}
+.w-row{margin-top:var(--g2)!important;gap:var(--g2)!important}
+
+/* reels */
+.reels .nb-row{max-width:var(--wrap)!important;margin:0 auto var(--g3)!important}
+.nb{padding:var(--g2) var(--g1) 0!important;text-align:center}
+.nb span{font-size:var(--lede)!important}
+.reels .fan{margin:0 auto var(--g2)!important}
+.reels .icons{margin-top:var(--g2)!important}
+
+/* footer card */
+.card-f{max-width:var(--wrap)!important;padding:var(--sec) var(--gut) var(--g3)!important}
+.card-f .f-shams{margin:var(--g2) auto 0!important}
+.card-f .icons{margin-top:var(--g2)!important}
+.card-f .pill{margin-top:var(--g2)!important}
+.f-bot{max-width:var(--wrap)!important;margin-top:var(--g2)!important}
+
+@media (max-width:700px){
+ .ab-facts{grid-template-columns:1fr;width:min(100%,360px)}
+ .ab-facts li{padding:var(--g2) 0}
+ .ab-facts li+li{border-inline-start:0;border-top:1px solid #1d1a171a}
+ .reels .nb-row{grid-template-columns:1fr 1fr!important}
+ .nb:nth-child(3){border-inline-start:0}
+}
+.nb b{white-space:nowrap;font-size:clamp(26px,3.4vw,56px)!important}
+@media (max-width:700px){
+ .ab-facts{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ .ab-facts li{padding:var(--g2) 4px 0}
+ .ab-facts li+li{border-top:0;border-inline-start:1px solid #1d1a171a}
+ .ab-facts b{font-size:19px}
+ .ab-facts span{font-size:13px}
+ .card-f{padding-left:16px!important;padding-right:16px!important}
+ .card-f .icons{gap:8px;flex-wrap:nowrap}
+}
+/* site_v26: the reels cards get the same gap above (numbers) and below (icons) */
+.reels .fan{margin:0 auto!important}
+.reels .icons{margin-top:var(--g3)!important}

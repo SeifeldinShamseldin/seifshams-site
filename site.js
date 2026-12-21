@@ -101,12 +101,20 @@ function drawFan() {
 }
 let fanOpen = false;
 function fanLayout(open) {
-	const cards = $$('#fan .fcard'), n = cards.length, mid = (n - 1) / 2, sp = PHONE() ? 11 : 15;
+	// site_v26: laid out from the cards' OWN size (not the screen width), and the box is exactly as tall as the fan
+	// (Seif: «spacing here is bad» — the box was taller than the cards on wide screens)
+	const fan = $('#fan'), cards = $$('#fan .fcard'), n = cards.length, mid = (n - 1) / 2;
+	const w = cards[0].offsetWidth, h = w * 16 / 9, sp = w * (PHONE() ? .5 : .72), dy = w * .08, pad = h * .04;
+	let bottom = 0;
 	cards.forEach((c, i) => {
-		const k = i - mid, x = open ? k * sp : k * 2, r = open ? k * 6 : k * 1.5, y = open ? Math.abs(k) * (PHONE() ? 2.2 : 1.8) : 0;
-		c.style.transform = `translate(-50%,-50%) translate(${x}vw, ${y}vw) rotate(${r}deg) scale(${k === 0 ? 1.08 : 1})`;
+		const k = i - mid, x = open ? k * sp : k * w * .08, r = open ? k * 6 : k * 1.5, y = open ? Math.abs(k) * dy : 0, s = k === 0 ? 1.08 : 1;
+		c.style.top = pad + 'px';
+		c.style.transform = `translate(-50%,0) translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`;
 		c.style.zIndex = 10 - Math.abs(Math.round(k));
+		const a = Math.abs(r) * Math.PI / 180;   // the tilted card's real lowest point
+		bottom = Math.max(bottom, pad + h / 2 + y + s * (h / 2 * Math.cos(a) + w / 2 * Math.sin(a)));
 	});
+	fan.style.height = Math.round(bottom) + 'px';
 }
 new IntersectionObserver(([e]) => { if (e.isIntersecting && !fanOpen) { fanOpen = true; fanLayout(true); } }, {threshold: .35}).observe($('#fan'));
 addEventListener('resize', () => fanLayout(fanOpen));
