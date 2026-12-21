@@ -55,8 +55,8 @@ for (const v of $$('video[data-src]')) io.observe(v);
 const rv = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('in')), {threshold: .2});
 $$('.reveal').forEach((e) => rv.observe(e));
 
-$('#burger').onclick = () => { const o = document.body.classList.toggle('menu-open'); $('#menu').setAttribute('aria-hidden', !o); };
-$$('#menu a[href^="#"]').forEach((a) => a.addEventListener('click', () => document.body.classList.remove('menu-open')));
+
+
 
 function setLang(en) {
 	const h = document.documentElement; h.lang = en ? 'en' : 'ar'; h.dir = en ? 'ltr' : 'rtl';
@@ -68,83 +68,23 @@ function setLang(en) {
 }
 $('#lang').onclick = () => setLang(AR());
 
-// ---------- HERO: the liquid window ----------
+// ---------- HERO (Seif 12-21): the split. Shams | Seif with a yellow line between them; the line follows the mouse (eased),
+// phones drag it; left alone it sways a little so people see it moves.
 const Hero = (() => {
-	const hero = $('#hero'), cv = $('#reveal'), hint = $('#hint');
-	const gl = cv.getContext('webgl', {premultipliedAlpha: false, antialias: false});
-	if (!gl || RM) return {tick() {}};
-	const mk = document.createElement('canvas'), mx = mk.getContext('2d');
-	const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0,1);}';
-	const FS = `precision mediump float;varying vec2 v;uniform sampler2D A,B,M;uniform vec2 R,I;uniform float T;
-	float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-	float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-	void main(){
-		float ra=R.x/R.y, ia=I.x/I.y; vec2 uv=v;
-		if(ra>ia){float s=ia/ra; uv.y=(v.y-.25)*s+.25;} else {float s=ra/ia; uv.x=(v.x-.5)*s+.5;}
-		float m=texture2D(M,v).r;
-		float w=n(v*vec2(ra,1.)*7.+T*.35)*.6+n(v*vec2(ra,1.)*17.-T*.55)*.4;
-		float f=m+(w-.5)*.42;
-		float e=smoothstep(.40,.46,f);
-		float rim=smoothstep(.34,.40,f)-e;
-		vec4 a=texture2D(A,uv), b=texture2D(B,uv);
-		vec3 c=mix(a.rgb,b.rgb,e);
-		c=mix(c,vec3(1.,.769,0.),clamp(rim*1.4,0.,1.));
-		gl_FragColor=vec4(c,1.);
-	}`;
-	const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
-	const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
-	const bf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-	const lp = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
-	const U = (k) => gl.getUniformLocation(pr, k);
-	const tex = (unit) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
-	const tA = tex(0), tB = tex(1), tM = tex(2);
-	gl.uniform1i(U('A'), 0); gl.uniform1i(U('B'), 1); gl.uniform1i(U('M'), 2);
-	let ready = 0, kind = '', imgW = 1, imgH = 1;
-	function load() {
-		const k = PHONE() ? 'tall' : 'wide'; if (k === kind) return; kind = k; ready = 0;
-		[['shams', tA, 0], ['seif', tB, 1]].forEach(([n, t, u]) => { const im = new Image(); im.onload = () => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); imgW = im.naturalWidth; imgH = im.naturalHeight; if (++ready === 2) hero.classList.add('gl'); }; im.src = `img/${n}_${k}.webp`; });
-	}
-	let W = 0, H = 0;
-	function size() {
-		const r = hero.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
-		W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d);
-		mk.width = Math.max(64, Math.round(W / 5)); mk.height = Math.max(64, Math.round(H / 5));
-		gl.viewport(0, 0, cv.width, cv.height); load();
-	}
-	size(); addEventListener('resize', size);
-	if (matchMedia('(pointer: coarse)').matches) { const sp = $('span[data-en]', hint); sp.dataset.en = "Tap the photo: who's behind Shams?"; sp.textContent = AR() ? 'دوس على الصورة… شوف مين ورا شمس' : sp.dataset.en; sp.dataset.ar = 'دوس على الصورة… شوف مين ورا شمس'; }
-	// the trail
-	let px = -1, py = -1, lx = -1, ly = -1, last = 0, moved = false, auto = 0; let boost = 1, boostT = 0;
-	const put = (x, y) => { px = x; py = y; last = performance.now(); if (!moved) { moved = true; hint.classList.add('off'); } };
-	hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); put(e.clientX - r.left, e.clientY - r.top); });
-	hero.addEventListener('pointerdown', (e) => { const r = hero.getBoundingClientRect(); if (e.pointerType !== 'mouse') { boost = 2.2; boostT = performance.now(); lx = -1; } put(e.clientX - r.left, e.clientY - r.top); });
+	const hero = $('#hero'), sp = $('#sp'), hint = $('#hint') || document.createElement('p');
+	let target = .5, p = .5, last = 0, moved = false, drag = false;
+	// click / tap to jump the line there, press and drag to slide it (Seif 12-21: «to move, click is better»)
+	const setFrom = (x) => { const r = sp.getBoundingClientRect(); target = clamp((x - r.left) / r.width, .04, .96); last = performance.now(); if (!moved) { moved = true; hint.classList.add('off'); } };
+	sp.addEventListener('pointerdown', (e) => { drag = true; try { sp.setPointerCapture(e.pointerId); } catch (_) {} setFrom(e.clientX); });
+	sp.addEventListener('pointermove', (e) => { if (drag) setFrom(e.clientX); });
+	const up = () => { drag = false; }; sp.addEventListener('pointerup', up); sp.addEventListener('pointercancel', up);
 	const t0 = performance.now();
-	const EYES = {wide: [791, 459], tall: [540, 517]};
-	function eyes() {
-		const [ix, iy] = EYES[kind] || EYES.wide, ra = W / H, ia = imgW / imgH;
-		if (ra > ia) { const s = W / imgW, top = (imgH - H / s) * .25; return [ix * s, (iy - top) * s]; }
-		const s = H / imgH, left = (imgW - W / s) * .5; return [(ix - left) * s, iy * s];
-	}
-	function blob(x, y, r) { const s = mk.width / W, g = mx.createRadialGradient(x * s, y * s, 0, x * s, y * s, r * s); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.55, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); mx.fillStyle = g; mx.beginPath(); mx.arc(x * s, y * s, r * s, 0, 7); mx.fill(); }
 	function tick(now) {
-		const r = hero.getBoundingClientRect(); if (r.bottom < 0 || ready < 2) return;
-		// fade the old trail
-		mx.globalCompositeOperation = 'source-over'; mx.fillStyle = 'rgba(0,0,0,0.045)'; mx.fillRect(0, 0, mk.width, mk.height);
-		// phones / idle: Shams peeks by himself round Seif's head
-		const idle = now - last > 2600;
-		if (idle) { auto += .016; const [hx, hy] = eyes(); const amp = Math.min(W, H); const ax = hx + Math.sin(auto * 1.3) * amp * .12, ay = hy + Math.sin(auto * 2.1) * amp * .06; if (lx < 0) { lx = ax; ly = ay; } px = ax; py = ay; }
-		if (px >= 0) {
-			if (lx < 0) { lx = px; ly = py; }
-			const dx = px - lx, dy = py - ly, dist = Math.hypot(dx, dy), rad = Math.min(W, H) * (.1 + Math.min(dist, 60) / 60 * .05) * (now - boostT < 900 ? boost : 1);
-			const steps = Math.max(1, Math.ceil(dist / (rad * .25)));
-			for (let i = 1; i <= steps; i++) blob(lx + dx * i / steps, ly + dy * i / steps, rad);
-			lx = px; ly = py;
-		}
-		gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tM); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mk);
-		gl.uniform2f(U('R'), W, H); gl.uniform2f(U('I'), imgW, imgH); gl.uniform1f(U('T'), (now - t0) / 1000);
-		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+		if (hero.getBoundingClientRect().bottom < 0) return;
+		if (!RM && !moved) target = .5 + Math.sin((now - t0) / 1600) * .04;
+		p += (target - p) * (RM ? 1 : .12);
+		sp.style.setProperty('--p', (p * 100).toFixed(2) + '%');
 	}
-	mx.fillStyle = '#000'; mx.fillRect(0, 0, mk.width, mk.height);
 	return {tick};
 })();
 
