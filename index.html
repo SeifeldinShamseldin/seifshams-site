@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ar" dir="rtl"><head><script>document.documentElement.className="js"</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>سيف شمس · Seif Shams</title>
 <meta name="description" content="سيف شمس وشمس: ريلز عربيات بالمصري، وكل عربية ومكنة فيها مرسومة 3D على Blender. Car explainers in Egyptian Arabic, every car and engine built in Blender.">
-<meta name="claude:search" content="An Arabic-first portfolio for a car explainer creator in cream, ink and signal yellow: his portrait where the cursor paints a liquid window showing his 3D robot mechanic in the same pose, giant scrolling words with his signature, a sideways gallery of Blender renders, a reels grid with real view numbers and a dark footer card.">
+<meta name="claude:search" content="Portfolio of Seif Shams, an Egyptian car explainer creator and robotics engineer: his face and his 3D robot mechanic Shams split by a yellow line you can drag, his Blender films of cars and engines, his most watched reels with links to Instagram, and ways to contact him. Arabic and English.">
 <meta name="theme-color" content="#FDF1E2">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://seifshams.com/">
@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Alexandria:wght@300;400;600;800;900&family=Instrument+Serif&family=Amiri:wght@400;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/shams_wide.webp" media="(min-aspect-ratio: 9/10)">
 <link rel="preload" as="image" href="img/shams_tall.webp" media="(max-aspect-ratio: 9/10)">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=27">
 </head>
 <body>
 
@@ -77,7 +77,7 @@
 <!-- 3 ONE LINE -->
 <section class="s manifesto" data-nav="dark">
  <div class="emblem"><img src="img/blender.svg" alt=""><small data-en="All in Blender">كله على Blender</small></div>
- <h2 class="big reveal" data-en-html="WE TAKE THE CAR APART <i>PIECE BY PIECE</i>, DRAW EVERY BOLT <i>BY HAND</i> IN BLENDER, AND EXPLAIN IT <i>IN EGYPTIAN</i>.">بنفك العربية <i>حتة حتة</i>، بنرسم كل مسمار فيها <i>بإيدينا</i> على Blender، وبنشرحهالك <i>بالمصري</i>.</h2>
+ <h2 class="big" id="big" data-en-html="WE TAKE THE CAR APART <i>PIECE BY PIECE</i>, DRAW EVERY BOLT <i>BY HAND</i> IN BLENDER, AND EXPLAIN IT <i>IN EGYPTIAN</i>.">بنفك العربية <i>حتة حتة</i>، بنرسم كل مسمار فيها <i>بإيدينا</i> على Blender، وبنشرحهالك <i>بالمصري</i>.</h2>
 </section>
 
 <!-- 4 BLENDER WORK: simple, the Blender logo, one picture per thing -->
@@ -86,9 +86,18 @@
   <div class="made"><img src="img/blender.svg" alt="Blender"><span><small data-en="Made in">معمول على</small><b>Blender</b></span></div>
   <p data-en="Every car and engine you see is CGI, drawn, not filmed.">كل عربية ومكنة بتشوفها CGI، مرسومة مش متصورة.</p>
  </div>
- <figure class="w-main reveal"><video muted playsinline loop preload="none" poster="img/hero_film_wide.webp" data-src="vid/hero_film_wide.mp4"></video><figcaption data-en="The Falken E92 drifts round the F1">الفالكن E92 بتدرفت حوالين الـF1</figcaption></figure>
+ <figure class="w-main grow"><video muted playsinline loop preload="none" poster="img/hero_film_wide.webp" data-src="vid/hero_film_wide.mp4"></video><figcaption data-en="The Falken E92 drifts round the F1">الفالكن E92 بتدرفت حوالين الـF1</figcaption></figure>
+ <!-- the last drift episode: Shams twists the driveshaft till it snaps -->
+ <article class="ep">
+  <figure class="ep-pic grow"><video muted playsinline loop preload="none" poster="img/drift_ep3_poster.webp" data-src="vid/drift_ep3.mp4" data-src-phone="vid/drift_ep3_phone.mp4"></video></figure>
+  <div class="ep-txt">
+   <h3><b data-en="IT FINALLY DRIFTS">وأخيرًا درفتت</b><i data-en="The last episode">آخر حلقة</i></h3>
+   <p data-en="The driveshaft twisted like a towel and snapped, so Shams fitted a stronger one.">عمود الكردان اتلوى زي الفوطة واتقطع، فشمس ركّب واحد أقوى.</p>
+   <a class="pill" href="https://www.instagram.com/reel/DhQULCTs59b/" target="_blank" rel="noopener"><span data-en="Watch the episode">شوف الحلقة</span><em class="arr">↗</em></a>
+  </div>
+ </article>
  <div class="w-row">
-  <figure class="w reveal"><video muted playsinline loop preload="none" poster="img/engine_2jz_poster.jpg" data-src="vid/engine_2jz.mp4" data-src-phone="vid/engine_2jz_phone.mp4"></video><figcaption data-en="2JZ, from inside">الـ2JZ من جوه</figcaption></figure>
+  <figure class="w grow"><video muted playsinline loop preload="none" poster="img/engine_2jz_poster.jpg" data-src="vid/engine_2jz.mp4" data-src-phone="vid/engine_2jz_phone.mp4"></video><figcaption data-en="2JZ, from inside">الـ2JZ من جوه</figcaption></figure>
  </div>
 </section>
 
@@ -105,11 +114,12 @@
   <div class="nb"><b data-en="5.4%">٥٫٤٪</b><span data-en="Instagram engagement">تفاعل على إنستجرام</span></div>
  </div>
  <div class="fan" id="fan"></div>
+ <div class="fcap" id="fcap" aria-live="polite"><p><b></b><i class="sf cy"></i></p><a class="pill" target="_blank" rel="noopener"><span data-en="Watch on Instagram">شوف الريل على إنستجرام</span><em class="arr">↗</em></a></div>
  <div class="icons" data-icons></div>
 </section>
 
 <!-- 6 FOOTER CARD -->
-<footer class="s foot" data-nav="dark">
+<footer class="s foot" data-nav="light">
  <div class="glow"></div>
  <div class="card-f">
   <svg class="fsign" viewBox="0 0 900 300" aria-hidden="true"><text x="450" y="205" text-anchor="middle">Seif Shams</text></svg>
@@ -122,5 +132,5 @@
 </footer>
 
 </main>
-<script src="site.js"></script>
+<script src="site.js?v=27"></script>
 </body></html>

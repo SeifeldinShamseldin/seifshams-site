@@ -1,5 +1,4 @@
-/* site_v9: the landonorris.com layout language, rebuilt in Seif's brand (Shams' palette).
-   paper + ink, cyan only on dark, rag red is the scribble on paper. Heavy grotesk + thin serif in the same line. */
+/* seifshams.com: paper + ink, yellow is the only accent. Heavy grotesk + thin serif in the same line. */
 :root{
  --ink:#1D1A17;--ink2:#26221E;--paper:#FDF1E2;--paper2:#F3E6D4;--cy:#5FF6FA;--acc:#FFC400;--cap:#5A7786;--denim:#48606D;--sand:#BDAFA2;--boot:#9A6F4F;--rag:#A84132;
  --hv:'Archivo','Alexandria',system-ui,sans-serif;--sf:'Instrument Serif','Amiri',serif;--body:'Alexandria',system-ui,sans-serif;
@@ -507,3 +506,99 @@ h2 i,h3 i{font-family:var(--sf);font-style:normal;font-weight:400;text-transform
 /* site_v26: the reels cards get the same gap above (numbers) and below (icons) */
 .reels .fan{margin:0 auto!important}
 .reels .icons{margin-top:var(--g3)!important}
+
+/* ================= site_v27 =================
+   the five fixes + one motion language: things rise out of a clean edge, slow at the end (--out), one after the other */
+:root{--out:cubic-bezier(.16,1,.3,1)}
+
+/* the top bar carries the colour of the section under it, so it reads over the videos and the footer card too */
+.nav{--bg:#FCF0E2}
+.nav::before{content:"";position:absolute;inset:0 0 -14px;z-index:-1;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .35s,background-color .35s;
+ -webkit-mask-image:linear-gradient(#000 74%,transparent);mask-image:linear-gradient(#000 74%,transparent)}
+.nav.solid::before{opacity:1}
+
+/* hero: the line starts under the top bar on phones; the English question keeps its side margins */
+@media (max-width:900px),(max-aspect-ratio:9/10){
+ .sp .line{background:linear-gradient(transparent 72px,var(--acc) 116px);box-shadow:none}
+ :lang(en) .ask b{font-size:min(9vw,64px)}
+}
+.sp .knob{transition:transform .35s var(--out)}
+.sp:active .knob{transform:scale(1.14)}
+.js .ask b{clip-path:inset(-20% -10% 110% -10%);translate:0 60%;transition:clip-path 1.1s var(--out),translate 1.1s var(--out)}
+.js .ready .ask b{clip-path:inset(-20% -10% -40% -10%);translate:0 0}
+
+/* .rise: a line of text comes up out of its own edge. .pop: a picture lands. --i = its place in the queue */
+.js .rise{clip-path:inset(-20% -10% 110% -10%);translate:0 55%;opacity:0;transition:clip-path 1.1s var(--out),translate 1.1s var(--out),opacity .3s;transition-delay:calc(var(--i,0)*90ms)}
+.js .rise.in{clip-path:inset(-20% -10% -40% -10%);translate:0 0;opacity:1}
+.js .pop{scale:.6;rotate:-14deg;opacity:0;transition:scale .9s cubic-bezier(.3,1.5,.5,1),rotate .9s cubic-bezier(.3,1.5,.5,1),opacity .25s;transition-delay:calc(var(--i,0)*70ms)}
+.js .pop.in{scale:1;rotate:0deg;opacity:1}
+.js .up{translate:0 26px;opacity:0;transition:translate .9s var(--out),opacity .6s,background .25s,color .25s,transform .25s,box-shadow .25s;transition-delay:calc(var(--i,0)*70ms),calc(var(--i,0)*70ms),0s,0s,0s,0s}
+.js .up.in{translate:0 0;opacity:1}
+/* the yellow marker is drawn behind the word */
+.js .ab-line b{background:linear-gradient(var(--acc),var(--acc)) 100% 0/0% 100% no-repeat;transition:background-size .7s .55s var(--out)}
+.js [dir=ltr] .ab-line b,.js[dir=ltr] .ab-line b{background-position:0 0}
+.js .ab-line.in b{background-size:100% 100%}
+
+/* the long line: every word lights up as you scroll to it */
+.big .wd{opacity:var(--o,1)}
+
+/* the signature is written: a soft pen edge, not a hard cut */
+.sign,.fsign{--w:0;clip-path:none!important;-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--w)*112% - 12%),transparent calc(var(--w)*112%));mask-image:linear-gradient(90deg,#000 calc(var(--w)*112% - 12%),transparent calc(var(--w)*112%));padding:40px 0;margin-block:-40px;box-sizing:content-box}
+html:not(.js) .sign,html:not(.js) .fsign{--w:1}
+@property --w{syntax:"<number>";inherits:true;initial-value:0}
+.fsign{transition:--w 1.6s .25s cubic-bezier(.45,0,.2,1)}
+.fsign.in{--w:1}
+.row span{padding:0}
+
+/* the Blender films open up as they arrive */
+.grow{--g:1;transform:scale(calc(.86 + .14*var(--g)));border-radius:calc(30px - 24px*var(--g))!important;overflow:hidden}
+.grow video{transform:scale(calc(1.2 - .2*var(--g)))!important;transition:none!important}
+.js .grow figcaption{translate:0 20px;opacity:0;transition:translate .8s .1s var(--out),opacity .5s .1s}
+.js .grow.in figcaption{translate:0 0;opacity:1}
+
+/* numbers count up without shaking */
+.nb b{font-variant-numeric:tabular-nums}
+
+/* reels: the card you pick comes to the front and the middle */
+.fan{touch-action:pan-y;user-select:none}
+.fcard{display:block;width:clamp(150px,17vw,240px);transition:transform .95s var(--out),opacity .45s,box-shadow .4s;-webkit-user-drag:none;will-change:transform}
+.fcard video{pointer-events:none;transition:scale .6s var(--out)}
+.fcard::after{content:"";position:absolute;inset:0;background:#141210;opacity:var(--dim,0);transition:opacity .6s;pointer-events:none}
+.fcard.far{opacity:0;pointer-events:none}
+@media (hover:hover){.fcard:hover video{scale:1.05}.fcard:not(.on):hover::after{opacity:calc(var(--dim)*.35)}}
+.fcard:focus-visible,.pill:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+.fcap{display:flex;flex-direction:column;align-items:center;gap:var(--g2);margin-top:var(--g2);text-align:center}
+.fcap p{display:flex;flex-direction:column;gap:2px;transition:opacity .2s,translate .5s var(--out)}
+.fcap p.sw{opacity:0;translate:0 10px;transition-duration:.12s,0s}
+.fcap b{font:850 clamp(19px,1.7vw,26px)/1.25 var(--hv);font-stretch:112%}
+:lang(ar) .fcap b{font:800 clamp(20px,1.8vw,27px)/1.4 var(--body)}
+.fcap i{font-size:clamp(19px,1.5vw,24px);line-height:1.3}
+.pill .arr{font-style:normal;display:inline-block;transition:translate .35s var(--out)}
+.pill:hover .arr{translate:3px -3px}
+.pill:active,.ico:active{scale:.95}
+
+/* footer: Shams comes up from behind the card's edge and gives his thumb */
+.js .f-shams{translate:0 45%;opacity:0;transition:translate 1.2s .15s cubic-bezier(.2,1.35,.4,1),opacity .4s .15s}
+.js .f-shams.in{translate:0 0;opacity:1}
+
+/* language switch: a short fade, not a jump */
+main,.name,.navr span{transition:opacity .16s}
+.swap main,.swap .name,.swap .navr span{opacity:0}
+
+@media (prefers-reduced-motion:reduce){
+ .js .rise,.js .pop,.js .up,.js .ask b,.js .f-shams,.js .grow figcaption{clip-path:none;translate:none;scale:none;rotate:none;opacity:1}
+ .js .ab-line b{background-size:100% 100%}.sign,.fsign{--w:1!important}
+}
+/* no hairline between two dark sections on fractional screens */
+.manifesto{margin-top:-1px}
+
+/* the episode: the film on one side, one thought beside it */
+.ep{max-width:var(--wrap);margin:var(--g3) auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--g3);align-items:center}
+.ep-pic{background:var(--ink)}
+.ep-pic video{width:100%;aspect-ratio:4/5;object-fit:cover}
+.ep-txt{display:flex;flex-direction:column;align-items:flex-start;gap:var(--g2)}
+.ep h3{display:flex;flex-direction:column;line-height:.95;font-size:clamp(38px,4.6vw,72px)}
+:lang(ar) .ep h3{line-height:1.25}
+.ep h3 i{margin-top:var(--g1)}
+.ep p{font-size:clamp(17px,1.5vw,22px);line-height:1.6;max-width:22em;opacity:.8}
+@media (max-width:700px){.ep{grid-template-columns:1fr;gap:var(--g2)}.ep-txt{align-items:center;text-align:center;margin-bottom:var(--g2)}}
